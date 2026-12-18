@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Kategori — Katalog Kantor')
+@section('title', 'Tambah Kategori - Katalog Kantor')
 
 @section('content')
     <div class="page-head">
         <div>
-            <a href="{{ route('categories.index') }}" class="page-sub text-decoration-none">&larr; Kembali ke kategori</a>
+            <a href="{{ route('categories.index') }}" class="page-sub text-decoration-none">&larr; Kembali ke daftar</a>
             <h1 class="page-title mt-1">Tambah kategori</h1>
         </div>
     </div>
 
     <div class="panel panel-narrow-sm">
-        <form method="POST" action="{{ route('categories.store') }}">
-            @csrf
+        <div class="alert alert-danger m-3 mb-0" role="alert" data-form-error hidden></div>
 
+        <form data-category-form data-mode="create">
             <div class="panel-pad">
                 @include('categories._form')
             </div>
@@ -25,3 +25,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/category-form.js') }}" defer></script>
+@endpush

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreEquipmentRequest extends FormRequest
 {
@@ -16,9 +16,14 @@ class StoreEquipmentRequest extends FormRequest
     {
         return [
             'category_id' => 'required|exists:categories,id',
-            'code'        => 'required|string|max:50|unique:equipment,code',
-            'name'        => 'required|string|max:150',
-            'status'      => 'required|in:aktif,nonaktif',
+            'code' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('equipment', 'code'),
+            ],
+            'name' => 'required|string|max:150',
+            'status' => 'required|in:aktif,nonaktif',
         ];
     }
 
@@ -26,9 +31,9 @@ class StoreEquipmentRequest extends FormRequest
     {
         return [
             'category_id' => 'kategori',
-            'code'        => 'kode peralatan',
-            'name'        => 'nama peralatan',
-            'status'      => 'status',
+            'code' => 'kode peralatan',
+            'name' => 'nama peralatan',
+            'status' => 'status',
         ];
     }
 }

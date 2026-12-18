@@ -1,68 +1,69 @@
 @extends('layouts.app')
 
-@section('title', $equipment->name.' — Katalog Kantor')
+@section('title', 'Detail Peralatan - Katalog Kantor')
 
 @section('content')
     <div class="page-head">
         <div>
             <a href="{{ route('equipments.index') }}" class="page-sub text-decoration-none">&larr; Kembali ke daftar</a>
-            <h1 class="page-title mt-1">{{ $equipment->name }}</h1>
+            <h1 class="page-title mt-1" data-equipment-name>Detail peralatan</h1>
         </div>
 
         <div class="form-actions">
-            @if (auth()->user()->isAdmin())
-                <a href="{{ route('equipments.edit', $equipment) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
-                <button
-                    type="button"
-                    class="btn btn-sm btn-danger"
-                    data-bs-toggle="modal"
-                    data-bs-target="#confirmDialog"
-                    data-action="{{ route('equipments.destroy', $equipment) }}"
-                    data-label="Peralatan “{{ $equipment->name }}”"
-                    data-text="akan dihapus dari katalog."
-                >Hapus</button>
-            @endif
+            <a href="#" class="btn btn-sm btn-outline-secondary" data-edit-link hidden>Edit</a>
+            <button
+                type="button"
+                class="btn btn-sm btn-danger"
+                data-delete
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDialog"
+                data-confirm-method="DELETE"
+                hidden
+            >Hapus</button>
         </div>
     </div>
 
-    <div class="panel panel-pad">
-        <table class="detail">
-            <tbody>
-                <tr>
-                    <th>Kode inventaris</th>
-                    <td><span class="code">{{ $equipment->code }}</span></td>
-                </tr>
-                <tr>
-                    <th>Kategori</th>
-                    <td>
-                        @if ($equipment->category)
-                            <a href="{{ route('equipments.index', ['category_id' => $equipment->category->id]) }}">
-                                {{ $equipment->category->name }}
-                            </a>
-                        @else
-                            —
-                        @endif
-                    </td>
-                </tr>
-                <tr>
-                    <th>Status</th>
-                    <td>
-                        @if ($equipment->status === 'aktif')
-                            <span class="status status-on">Aktif</span>
-                        @else
-                            <span class="status status-off">Nonaktif</span>
-                        @endif
-                    </td>
-                </tr>
-                <tr>
-                    <th>Ditambahkan</th>
-                    <td class="text-secondary">{{ $equipment->created_at?->format('d/m/Y H:i') }}</td>
-                </tr>
-                <tr>
-                    <th>Terakhir diubah</th>
-                    <td class="text-secondary">{{ $equipment->updated_at?->format('d/m/Y H:i') }}</td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="panel panel-pad" data-equipment-show data-equipment-id="{{ $equipmentId }}">
+        <div class="empty" data-state-loading>
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Memuat data peralatan...
+        </div>
+
+        <div class="empty" data-state-error hidden role="alert">
+            <strong>Gagal memuat data</strong>
+            <p class="mb-3" data-error-message>Terjadi kesalahan saat mengambil data peralatan.</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-retry>Coba lagi</button>
+        </div>
+
+        <div data-state-content hidden>
+            <table class="detail">
+                <tbody>
+                    <tr>
+                        <th>Kode inventaris</th>
+                        <td><span class="code" data-equipment-code></span></td>
+                    </tr>
+                    <tr>
+                        <th>Kategori</th>
+                        <td data-equipment-category></td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td><span class="status" data-equipment-status></span></td>
+                    </tr>
+                    <tr>
+                        <th>Ditambahkan</th>
+                        <td class="text-secondary" data-equipment-created></td>
+                    </tr>
+                    <tr>
+                        <th>Terakhir diubah</th>
+                        <td class="text-secondary" data-equipment-updated></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/equipment-show.js') }}" defer></script>
+@endpush

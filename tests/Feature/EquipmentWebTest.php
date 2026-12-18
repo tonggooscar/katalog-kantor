@@ -4,133 +4,87 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Equipment;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class EquipmentWebTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_are_redirected_to_login_for_protected_web_routes(): void
+    public function test_login_shell_renders_api_login_form(): void
     {
-        $this->get('/equipments')->assertRedirect('/login');
-        $this->get('/categories')->assertRedirect('/login');
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('data-login-form', false)
+            ->assertSee('js/api.js', false)
+            ->assertSee('js/auth.js', false);
     }
 
-    public function test_user_can_login_and_logout_via_web(): void
+    public function test_equipment_pages_are_shells_without_server_side_data(): void
     {
-        $user = User::factory()->create([
-            'email' => 'admin@kantor.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
-
-        $this->post('/login', [
-            'email' => 'admin@kantor.com',
-            'password' => 'wrong-password',
-        ])->assertSessionHasErrors('email');
-
-        $this->assertGuest();
-
-        $this->post('/login', [
-            'email' => 'admin@kantor.com',
-            'password' => 'password',
-        ])->assertRedirect('/equipments');
-
-        $this->assertAuthenticatedAs($user);
-
-        $this->post('/logout')->assertRedirect('/login');
-        $this->assertGuest();
-    }
-
-    public function test_viewer_can_read_catalog_and_categories_but_gets_403_on_write_routes(): void
-    {
-        $viewer = User::factory()->create(['role' => 'viewer']);
-        $category = Category::create(['name' => 'Elektronik & Komputer']);
+        $category = Category::create(['name' => 'Elektronik']);
         $equipment = Equipment::create([
             'category_id' => $category->id,
-            'code' => 'EQ-100',
-            'name' => 'Monitor 24 Inch',
+            'code' => 'EQ-SHELL',
+            'name' => 'Monitor Rahasia',
             'status' => 'aktif',
         ]);
-
-        $this->actingAs($viewer);
 
         $this->get('/equipments')
-            ->assertStatus(200)
-            ->assertSee('Monitor 24 Inch')
-            ->assertDontSee('+ Tambah Peralatan');
+            ->assertOk()
+            ->assertSee('data-equipment-index', false)
+            ->assertSee('/api/equipments', false)
+            ->assertDontSee('jquery.min.js', false)
+            ->assertDontSee('Monitor Rahasia');
 
-        $this->get('/categories')
-            ->assertStatus(200)
-            ->assertSee('Elektronik &amp; Komputer', false);
+        $this->get('/equipments/create')
+            ->assertOk()
+            ->assertSee('data-equipment-form', false);
 
         $this->get("/equipments/{$equipment->id}")
-            ->assertStatus(200)
-            ->assertSee('EQ-100');
+            ->assertOk()
+            ->assertSee('data-equipment-show', false)
+            ->assertSee('data-retry', false)
+            ->assertDontSee('Monitor Rahasia');
 
-        $this->get('/equipments/create')->assertStatus(403);
-        $this->post('/equipments', [
-            'category_id' => $category->id,
-            'code' => 'EQ-101',
-            'name' => 'Keyboard',
-            'status' => 'aktif',
-        ])->assertStatus(403);
-        $this->get("/equipments/{$equipment->id}/edit")->assertStatus(403);
-        $this->put("/equipments/{$equipment->id}", [
-            'category_id' => $category->id,
-            'code' => 'EQ-100',
-            'name' => 'Monitor Updated',
-            'status' => 'aktif',
-        ])->assertStatus(403);
-        $this->delete("/equipments/{$equipment->id}")->assertStatus(403);
+        $this->get("/equipments/{$equipment->id}/edit")
+            ->assertOk()
+            ->assertSee('data-equipment-id="'.$equipment->id.'"', false)
+            ->assertSee('data-form-loading', false);
     }
 
-    public function test_admin_can_crud_and_filter_equipments_via_web(): void
+    public function test_category_pages_are_shells_without_server_side_data(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
-        $catA = Category::create(['name' => 'Elektronik']);
-        $catB = Category::create(['name' => 'Furnitur']);
+        $category = Category::create(['name' => 'Furnitur Rahasia']);
 
-        $this->actingAs($admin);
+        $this->get('/categories')
+            ->assertOk()
+            ->assertSee('data-category-index', false)
+            ->assertDontSee('Furnitur Rahasia');
 
-        // Create
-        $this->post('/equipments', [
-            'category_id' => $catA->id,
-            'code' => 'EQ-201',
-            'name' => 'Laptop Kerja',
-            'status' => 'aktif',
-        ])->assertRedirect();
+        $this->get('/categories/create')
+            ->assertOk()
+            ->assertSee('data-category-form', false);
 
-        $equipment = Equipment::where('code', 'EQ-201')->firstOrFail();
+        $this->get("/categories/{$category->id}/edit")
+            ->assertOk()
+            ->assertSee('data-category-id="'.$category->id.'"', false)
+            ->assertSee('data-form-loading', false);
+    }
 
-        // Filter
-        $this->get('/equipments?search=Laptop&category_id='.$catA->id.'&status=aktif')
-            ->assertStatus(200)
-            ->assertSee('Laptop Kerja');
+    public function test_security_headers_are_sent(): void
+    {
+        $response = $this->get('/login');
 
-        // Update with same code
-        $this->put("/equipments/{$equipment->id}", [
-            'category_id' => $catB->id,
-            'code' => 'EQ-201',
-            'name' => 'Meja Rapat',
-            'status' => 'nonaktif',
-        ])->assertRedirect("/equipments/{$equipment->id}");
+        $response->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
-        $this->assertDatabaseHas('equipment', [
-            'id' => $equipment->id,
-            'category_id' => $catB->id,
-            'code' => 'EQ-201',
-            'name' => 'Meja Rapat',
-            'status' => 'nonaktif',
-        ]);
+        $csp = $response->headers->get('Content-Security-Policy');
 
-        // Soft delete
-        $this->delete("/equipments/{$equipment->id}")
-            ->assertRedirect('/equipments');
-
-        $this->assertSoftDeleted('equipment', ['id' => $equipment->id]);
+        $this->assertNotNull($csp);
+        $this->assertStringContainsString("script-src 'self'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
     }
 }

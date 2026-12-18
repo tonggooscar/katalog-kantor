@@ -2,67 +2,70 @@
 
 namespace App\Services;
 
-use App\Models\Category;
 use App\Models\Equipment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
 
 class EquipmentService
 {
     /**
-     * Retrieve all equipment records, optionally filtered by search, category, or status.
-     */
-    public function getAll(?string $search = null, ?int $categoryId = null, ?string $status = null): Collection
-    {
-        return $this->buildFilteredQuery($search, $categoryId, $status)->get();
-    }
-
-    /**
-     * Retrieve paginated equipment records for Web catalog views.
+     * Retrieve paginated equipment records, optionally filtered.
      */
     public function paginate(
         ?string $search = null,
         ?int $categoryId = null,
         ?string $status = null,
-        int $perPage = 10
+        int $perPage = 15,
     ): LengthAwarePaginator {
         return $this->buildFilteredQuery($search, $categoryId, $status)
+            ->with('category')
+            ->latest()
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
     }
 
     /**
-     * Compute summary statistics for equipment statuses and categories.
+     * Count filtered equipment per status for the summary strip.
      *
-     * @return array{total: int, aktif: int, nonaktif: int, categories: int}
+     * @return array{aktif: int, nonaktif: int}
      */
-    public function getSummaryStats(): array
+    public function statusSummary(?string $search = null, ?int $categoryId = null, ?string $status = null): array
     {
-        $countsByStatus = Equipment::query()
+        $counts = $this->buildFilteredQuery($search, $categoryId, $status)
+            ->reorder()
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
-        $aktif = (int) ($countsByStatus['aktif'] ?? 0);
-        $nonaktif = (int) ($countsByStatus['nonaktif'] ?? 0);
-
         return [
-            'total' => $aktif + $nonaktif,
-            'aktif' => $aktif,
-            'nonaktif' => $nonaktif,
-            'categories' => Category::count(),
+            'aktif' => (int) ($counts['aktif'] ?? 0),
+            'nonaktif' => (int) ($counts['nonaktif'] ?? 0),
         ];
     }
 
     public function create(array $data): Equipment
     {
-        return Equipment::create($data);
+        try {
+            return Equipment::create($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'code' => 'kode peralatan sudah dipakai.',
+            ]);
+        }
     }
 
     public function update(Equipment $equipment, array $data): Equipment
     {
-        $equipment->update($data);
+        try {
+            $equipment->update($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'code' => 'kode peralatan sudah dipakai.',
+            ]);
+        }
 
         return $equipment->fresh('category');
     }
@@ -74,7 +77,7 @@ class EquipmentService
 
     protected function buildFilteredQuery(?string $search, ?int $categoryId, ?string $status): Builder
     {
-        return Equipment::with('category')
+        return Equipment::query()
             ->when($search !== null && $search !== '', function (Builder $query) use ($search) {
                 $term = '%'.$search.'%';
                 $query->where(function (Builder $subQuery) use ($term) {
@@ -83,7 +86,6 @@ class EquipmentService
                 });
             })
             ->when($categoryId !== null, fn (Builder $query) => $query->where('category_id', $categoryId))
-            ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status))
-            ->latest();
+            ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status));
     }
 }

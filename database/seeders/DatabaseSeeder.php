@@ -11,21 +11,26 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun Admin
-        User::create([
-            'name' => 'Admin Kantor',
-            'email' => 'admin@kantor.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        // Akun Admin (firstOrCreate agar seeder aman dijalankan ulang
+        // tanpa menimpa password yang mungkin sudah diganti).
+        User::firstOrCreate(
+            ['email' => 'admin@kantor.com'],
+            [
+                'name' => 'Admin Kantor',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ],
+        );
 
         // Akun Viewer
-        User::create([
-            'name' => 'Staff Viewer',
-            'email' => 'viewer@kantor.com',
-            'password' => Hash::make('password'),
-            'role' => 'viewer',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'viewer@kantor.com'],
+            [
+                'name' => 'Staff Viewer',
+                'password' => Hash::make('password'),
+                'role' => 'viewer',
+            ],
+        );
 
         // Data Kategori Awal
         $categories = [
@@ -34,9 +39,9 @@ class DatabaseSeeder extends Seeder
             'Alat Tulis Kantor (ATK)',
             'Jaringan & Komunikasi',
 
-            ];
+        ];
         foreach ($categories as $cat) {
-            Category::create(['name' => $cat]);
+            Category::firstOrCreate(['name' => $cat]);
         }
     }
 }

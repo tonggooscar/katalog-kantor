@@ -3,7 +3,7 @@
 @section('title', 'Halaman tidak ditemukan — Katalog Kantor')
 
 @section('content')
-    <div class="panel panel-narrow-sm mt-4">
+    <div class="panel panel-narrow-sm mt-4" data-public-error>
         <div class="empty">
             <strong>Halaman tidak ditemukan</strong>
             Alamat yang Anda buka tidak tersedia atau sudah dipindahkan.

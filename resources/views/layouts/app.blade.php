@@ -3,50 +3,40 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Katalog Kantor')</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/katalog.css') }}">
 </head>
-<body>
+<body data-protected>
 <header class="app-header">
     <div class="shell">
         <a href="{{ route('equipments.index') }}" class="brand">Katalog Kantor</a>
 
-        @auth
-            <nav class="app-nav" aria-label="Navigasi utama">
-                <a href="{{ route('equipments.index') }}" class="{{ request()->routeIs('equipments.*') ? 'is-active' : '' }}">
-                    Peralatan
-                </a>
-                <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'is-active' : '' }}">
-                    Kategori
-                </a>
-            </nav>
+        <nav class="app-nav" aria-label="Navigasi utama">
+            <a href="{{ route('equipments.index') }}" class="{{ request()->routeIs('equipments.*') ? 'is-active' : '' }}">
+                Peralatan
+            </a>
+            <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'is-active' : '' }}">
+                Kategori
+            </a>
+        </nav>
 
-            <div class="user-block">
-                <span class="user-name">
-                    {{ auth()->user()->name }}
-                    <span class="user-role">{{ auth()->user()->isAdmin() ? 'Admin' : 'Viewer' }}</span>
-                </span>
+        <div class="user-block" data-user-block hidden>
+            <span class="user-name">
+                <span data-current-user></span>
+                <span class="user-role" data-current-role></span>
+            </span>
 
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-quiet btn-sm">Keluar</button>
-                </form>
-            </div>
-        @endauth
+            <button type="button" class="btn btn-quiet btn-sm" data-logout>Keluar</button>
+        </div>
     </div>
 </header>
 
 <main class="shell">
-    @foreach (['success' => 'success', 'error' => 'danger', 'status' => 'info'] as $key => $type)
-        @if (session($key))
-            <div class="alert alert-{{ $type }} mt-3 mb-0" role="status" data-autohide>
-                <span>{{ session($key) }}</span>
-                <button type="button" class="btn-close" data-dismiss-alert aria-label="Tutup"></button>
-            </div>
-        @endif
-    @endforeach
+    <div class="alert mt-3 mb-0" role="status" data-flash hidden></div>
 
     @yield('content')
 </main>
@@ -68,18 +58,16 @@
             </div>
             <div class="modal-footer border-0 pt-1">
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <form method="POST" data-confirm-form>
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                </form>
+                <button type="button" class="btn btn-sm btn-danger" data-confirm-ok>Hapus</button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/api.js') }}"></script>
 <script src="{{ asset('js/katalog.js') }}"></script>
+<script src="{{ asset('js/auth.js') }}"></script>
+@stack('scripts')
 </body>
 </html>
