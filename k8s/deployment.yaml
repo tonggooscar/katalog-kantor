@@ -135,9 +135,3 @@ spec:
 
 
 
-#BUATKAN SECRET BERIKUT :
-#kubectl create secret generic laravel-secret \
-#  --from-literal=DB_PASSWORD=FOEFOEWIEWH \
-#  --from-literal=APP_KEY=base64:ISI_DENGAN_APP_KEY_SENDIRI
-
-
