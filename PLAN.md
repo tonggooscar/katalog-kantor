@@ -489,7 +489,35 @@ Total realistis: **12–15 jam kerja**. Jika waktu <8 jam, kerjakan P0 saja dan 
 
 ## 11. Penggunaan AI — OpenCode + OpenRouter (Free Tier)
 
-AI cocok dipakai sebagai **co-pilot**, bukan pengganti verifikasi. Setup yang dipakai: **OpenCode** sebagai agent/harness dan **OpenRouter** sebagai penyedia akses model gratis. Dengan free tier, batasi tugas agar tidak kena rate limit/context:
+AI cocok dipakai sebagai **co-pilot**, bukan pengganti verifikasi. Setup yang dipakai: **OpenCode** sebagai agent/harness dan **OpenRouter** sebagai penyedia akses model gratis. Dengan free tier, batasi tugas agar tidak kena rate limit/context.
+
+**Model gratis (dicek 18 Desember 2026; daftar bisa berubah kapan saja):**
+
+Di OpenCode (pilih lewat `/models`, model `opencode/<id>`):
+
+- `SubQ Savant 1.4 Free` - dipakai di sesi pengerjaan ini.
+- `DeepSeek V4.1 Flash Free`, `Hy4 flash Free`, `MiMo-V2.6-Flash Free`
+- `Nemotron 3.5 Lightning Free`, `Nemotron 3.5 Super VL Free`
+- `Muse Ember 1.1 Free`, `Flint 1.1 Free`
+- `Big Pickle`, `Iceman Free`
+- `Jev 1.13 Free` - model keputusan, bukan model chat.
+- Model gratis terbatas lain yang muncul di daftar: `GLM-5.3-Flash Free`, `MiniMax M3.1 Flash Free`, `Nemotron 3 Ultra Free`, `Inkling 2 Small Free`, `Beam Free`, `LongCat 2.5 Free`.
+
+Di OpenRouter (ID bertanda `:free`, atau router `openrouter/free`):
+
+- `openrouter/free` - otomatis memilih model gratis yang cocok.
+- `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3.5-lightning:free`
+- `z-ai/glm-5.3:free`, `recursive/flint-v1.1:free`, `liquid/lfm-3-1.7b:free`
+- `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`
+- `scaledown/toolcall:free`, `scaledown/toolcall-fast:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`
+- `perplexity/pplx-decider-v1.3:free` - model keputusan.
+
+**Batasan yang perlu diketahui:**
+
+- OpenRouter free tier: sekitar 20 request/menit dan 50 request/hari; naik ke 1.000/hari setelah membeli kredit $10.
+- OpenCode tidak mempublikasikan kuota tetap; beberapa model punya batas harian sendiri (`SubQ Savant 1.4 Free`, `Muse Ember 1.1 Free`, `LongCat 2.5 Free`, dll).
+- Kebijakan data berbeda per model: sebagian zero-retention, sebagian menyimpan dan boleh memakai data untuk perbaikan model. Jangan kirim kredensial atau data sensitif.
+- Daftar model gratis berubah tanpa pemberitahuan. Cek `opencode.ai/docs/console/models` dan `openrouter.ai/models?max_price=0` sebelum demo.
 
 **Gunakan AI untuk:**
 

@@ -6,6 +6,7 @@ Dokumen ini mencatat bagian mana yang dikerjakan dengan bantuan AI, bagaimana ha
 
 - **Tanggal sesi:** 18 Desember 2026
 - **Lingkungan:** OpenCode (agent) + OpenRouter (akses model gratis / free tier)
+- **Model gratis:** sesi ini memakai `SubQ Savant 1.4 Free` dari OpenCode; OpenRouter menyediakan model `:free` (mis. `openrouter/free`, `z-ai/glm-5.3:free`) sebagai alternatif. Daftar lengkap di `PLAN.md` §11.
 - **Tujuan:** audit repo, menyusun plan, implementasi gap, menulis test, QA, dan dokumentasi.
 - **Prinsip:** AI dipakai sebagai co-pilot; setiap perubahan diverifikasi dengan `php artisan test`, `vendor/bin/pint --test`, atau pemeriksaan browser.
 
