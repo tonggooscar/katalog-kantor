@@ -409,7 +409,7 @@ Setiap temuan final ditulis dengan format berikut (di `QC_PLAN.md` saat eksekusi
 QC dinyatakan selesai hanya jika:
 
 - [x] Semua fase F0-F6 dieksekusi atau ditandai `blocked` dengan alasan.
-- [x] `php artisan test` lulus (baseline 20 + regression test baru = 28 test / 134 assertion).
+- [x] `php artisan test` lulus (baseline 20 + regression test baru = 31 test / 165 assertion).
 - [x] `vendor/bin/pint --test` lulus.
 - [x] Semua `public/js/*.js` lolos `node --check`.
 - [x] Bukti runtime tersedia untuk: login admin/viewer, CRUD peralatan dan kategori, kode duplikat, update tanpa ganti kode, 401/403/409/422, state loading/empty/error/retry, dan konfirmasi hapus.
@@ -421,7 +421,7 @@ QC dinyatakan selesai hanya jika:
 - [x] Server dev sudah dihentikan.
 - [x] `docs/qa/qc-report-round2.md` ditulis dan taut ke bukti mentah.
 
-> **Status akhir 18 Des 2026:** seluruh butir terpenuhi; hasil otomatis terakhir 28 test / 134 assertion.
+> **Status akhir 18 Des 2026:** seluruh butir terpenuhi; hasil otomatis terakhir 31 test / 165 assertion.
 
 ---
 
@@ -433,11 +433,11 @@ QC dinyatakan selesai hanya jika:
 |---|---|---|
 | F0 Persiapan | DONE | Branch `feat/api-full-consumption`, tree bersih saat QC dimulai (hanya `QC_PLAN.md`), PHP 8.5.13, Node v24.13.0, Composer 2.11.4, DB MySQL dapat diakses, port 8000 bebas |
 | F1 Static review | DONE | Review route, controller, request, service, model, migration, middleware, Blade, JS, CSS, dokumentasi; kandidat H1-H7 dan D1-D5 dicatat |
-| F2 Automated | DONE | Baseline awal `php artisan test` = 20 test / 95 assertion lulus (akhir 28/134); `pint --test` lulus; 8 file JS lolos `node --check`; `route:list` = 21 route (9 web + 12 API) |
+| F2 Automated | DONE | Baseline awal `php artisan test` = 20 test / 95 assertion lulus (akhir 31/165); `pint --test` lulus; 8 file JS lolos `node --check`; `route:list` = 21 route (9 web + 12 API) |
 | F3 HTTP/API matrix | DONE | 55 PASS, 2 INFO, 0 FAIL aplikasi (3 FAIL awal adalah bug skrip uji; follow-up viewer 7/7 PASS) |
 | F4 Browser/UI matrix | DONE | Login admin/viewer, daftar, filter, loading/empty/error/retry, CRUD peralatan & kategori, modal batal/konfirmasi/Esc, XSS, 401 redirect, 404; Lighthouse a11y 100 |
 | F5 Triase + perbaikan | DONE | QC2-001 s/d QC2-010 ditindaklanjuti (3 perbaikan awal + tindak lanjut "perbaiki semua"), hardening CSP/header, hapus jQuery, expiry token, pesan API Indonesia |
-| F6 Re-verifikasi + laporan | DONE | 28 test / 134 assertion, Pint lulus, JS valid; `docs/qa/qc-report-round2.md` ditulis; server dihentikan; data uji dibersihkan |
+| F6 Re-verifikasi + laporan | DONE | 31 test / 165 assertion, Pint lulus, JS valid; `docs/qa/qc-report-round2.md` ditulis; server dihentikan; data uji dibersihkan |
 
 ### 10.1 Log temuan
 
@@ -455,12 +455,13 @@ QC dinyatakan selesai hanya jika:
 | QC2-010 | Medium | Race dua create dengan kode sama berpotensi 500 (unique index) alih-alih 422 | `app/Services/EquipmentService.php`, `app/Services/CategoryService.php` | Fixed (mitigasi) / Verified | `UniqueConstraintViolationException` dipetakan ke 422; diuji di level service. Race asli tetap tidak dapat direproduksi di server single-thread |
 | QC2-011 | Info | Rate limit login 429 terkonfirmasi setelah 5 request/menit | `routes/api.php:10` | Confirmed (expected) | Bukan bug; throttle juga menghitung login sukses |
 | QC2-012 | Invalid | 3 FAIL awal viewer detail/PUT/DELETE | Skrip uji | Invalid | Bug skrip PowerShell sendiri; setelah diperbaiki 7/7 PASS |
+| QC2-013 | Medium | `GET /api/equipments` mengembalikan seluruh data tanpa pagination | `app/Http/Controllers/Api/EquipmentController.php`, `app/Services/EquipmentService.php`, `public/js/equipment-list.js` | Fixed / Verified | `page`/`per_page` + meta total/active/inactive, kontrol halaman UI; 31 test / runtime 12/12 PASS |
 
 ### 10.2 Ringkasan bukti otomatis dan runtime
 
 | Bukti | Hasil |
 |---|---|
-| `php artisan test` | 28 test / 134 assertion lulus (baseline 20 / 95 + regression) |
+| `php artisan test` | 31 test / 165 assertion lulus (baseline 20 / 95 + regression) |
 | `vendor/bin/pint --test` | Lulus |
 | `node --check` 8 file JS | Semua OK |
 | HTTP API matrix | 55 PASS, 2 INFO, 0 FAIL aplikasi |
@@ -480,7 +481,7 @@ QC dinyatakan selesai hanya jika:
 | UI checklist | `docs/qa/ui-checklist.cjs` | 16/16 lulus; screenshot di `docs/qa/screenshots/round2/ui/`. |
 | Sampel video | `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720), `demo-mobile-955559.webm` (5,2 dtk, 390x844) | Video bisu + caption; narasi suara dilewati (tidak diminta). |
 
-Tidak ada dependensi proyek yang berubah; tool ini global di mesin. Hasil QC otomatis tetap 28 test / 134 assertion.
+Tidak ada dependensi proyek yang berubah; tool ini global di mesin. Hasil QC otomatis tetap 31 test / 165 assertion.
 
 ---
 

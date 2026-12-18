@@ -27,8 +27,14 @@
     var form = document.querySelector('[data-filter-form]');
     var reset = document.querySelector('[data-filter-reset]');
     var categoryFilter = document.querySelector('[data-category-filter]');
+    var pagination = root.querySelector('[data-pagination]');
+    var prevPage = pagination ? pagination.querySelector('[data-page-prev]') : null;
+    var nextPage = pagination ? pagination.querySelector('[data-page-next]') : null;
+    var pageInfo = pagination ? pagination.querySelector('[data-page-info]') : null;
     var controller = null;
     var isAdmin = false;
+    var currentPage = 1;
+    var lastPage = 1;
 
     function setState(state, message) {
         loading.hidden = state !== 'loading';
@@ -42,19 +48,25 @@
         }
     }
 
-    function setSummary(items) {
+    function setSummary(meta, items) {
         if (!summary) {
             return;
         }
 
-        var active = items.filter(function (item) {
-            return item.status === 'aktif';
-        }).length;
+        meta = meta || {};
+
+        var total = typeof meta.total === 'number' ? meta.total : items.length;
+        var active = typeof meta.active === 'number'
+            ? meta.active
+            : items.filter(function (item) { return item.status === 'aktif'; }).length;
+        var inactive = typeof meta.inactive === 'number'
+            ? meta.inactive
+            : Math.max(0, total - active);
 
         summary.hidden = false;
-        summary.querySelector('[data-summary-total]').textContent = String(items.length);
+        summary.querySelector('[data-summary-total]').textContent = String(total);
         summary.querySelector('[data-summary-active]').textContent = String(active);
-        summary.querySelector('[data-summary-inactive]').textContent = String(items.length - active);
+        summary.querySelector('[data-summary-inactive]').textContent = String(inactive);
 
         var note = summary.querySelector('[data-summary-note]');
         if (note) {
@@ -63,7 +75,7 @@
         }
     }
 
-    function buildUrl() {
+    function buildUrl(page) {
         var url = new URL(apiUrl, window.location.origin);
 
         if (form) {
@@ -75,7 +87,40 @@
             });
         }
 
+        if (page && page > 1) {
+            url.searchParams.set('page', String(page));
+        }
+
         return url.toString();
+    }
+
+    function renderPagination(meta) {
+        if (!pagination) {
+            return;
+        }
+
+        currentPage = meta.current_page || 1;
+        lastPage = meta.last_page || 1;
+        pagination.hidden = lastPage <= 1;
+
+        if (pageInfo) {
+            pageInfo.textContent = 'Halaman ' + currentPage + ' dari ' + lastPage;
+        }
+
+        [
+            { item: prevPage, disabled: currentPage <= 1 },
+            { item: nextPage, disabled: currentPage >= lastPage }
+        ].forEach(function (entry) {
+            if (!entry.item) {
+                return;
+            }
+
+            entry.item.classList.toggle('disabled', entry.disabled);
+            var button = entry.item.querySelector('button');
+            if (button) {
+                button.disabled = entry.disabled;
+            }
+        });
     }
 
     function hasFilter() {
@@ -180,7 +225,11 @@
         });
     }
 
-    function load() {
+    function load(page) {
+        if (typeof page === 'number' && page > 0) {
+            currentPage = page;
+        }
+
         if (controller) {
             controller.abort();
         }
@@ -188,16 +237,24 @@
 
         setState('loading', 'Memuat data peralatan...');
 
-        var requestUrl = buildUrl();
+        var requestUrl = buildUrl(currentPage);
         var parsedUrl = new URL(requestUrl);
         window.history.replaceState(null, '', window.location.pathname + parsedUrl.search);
 
         api.apiFetch(requestUrl, { signal: controller.signal })
             .then(function (payload) {
                 var items = Array.isArray(payload.data) ? payload.data : [];
+                var meta = payload.meta || {};
+
+                // Halaman bisa di luar rentang setelah data dihapus/filter berubah.
+                if (meta.last_page && meta.current_page > meta.last_page) {
+                    load(meta.last_page);
+                    return;
+                }
 
                 render(items);
-                setSummary(items);
+                setSummary(meta, items);
+                renderPagination(meta);
 
                 if (items.length === 0) {
                     emptyTitle.textContent = hasFilter() ? 'Tidak ada data yang cocok' : 'Belum ada peralatan';
@@ -242,6 +299,13 @@
         });
     }
 
+    function readPageFromUrl() {
+        var params = new URLSearchParams(window.location.search);
+        var page = parseInt(params.get('page') || '1', 10);
+
+        currentPage = isNaN(page) || page < 1 ? 1 : page;
+    }
+
     function loadCategories() {
         if (!categoryFilter) {
             return Promise.resolve();
@@ -258,13 +322,15 @@
     }
 
     if (retry) {
-        retry.addEventListener('click', load);
+        retry.addEventListener('click', function () {
+            load(currentPage);
+        });
     }
 
     if (form) {
         form.addEventListener('submit', function (event) {
             event.preventDefault();
-            load();
+            load(1);
         });
     }
 
@@ -273,7 +339,23 @@
             if (form) {
                 form.reset();
             }
-            load();
+            load(1);
+        });
+    }
+
+    if (prevPage) {
+        prevPage.addEventListener('click', function () {
+            if (currentPage > 1) {
+                load(currentPage - 1);
+            }
+        });
+    }
+
+    if (nextPage) {
+        nextPage.addEventListener('click', function () {
+            if (currentPage < lastPage) {
+                load(currentPage + 1);
+            }
         });
     }
 
@@ -287,7 +369,8 @@
         })
         .then(function () {
             prefillFilter();
-            load();
+            readPageFromUrl();
+            load(currentPage);
         })
         .catch(function (error) {
             if (error && error.status === 401) {

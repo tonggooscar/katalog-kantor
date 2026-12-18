@@ -3,19 +3,47 @@
 namespace App\Services;
 
 use App\Models\Equipment;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
 class EquipmentService
 {
     /**
-     * Retrieve all equipment records, optionally filtered by search, category, or status.
+     * Retrieve paginated equipment records, optionally filtered.
      */
-    public function getAll(?string $search = null, ?int $categoryId = null, ?string $status = null): Collection
+    public function paginate(
+        ?string $search = null,
+        ?int $categoryId = null,
+        ?string $status = null,
+        int $perPage = 15,
+    ): LengthAwarePaginator {
+        return $this->buildFilteredQuery($search, $categoryId, $status)
+            ->with('category')
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Count filtered equipment per status for the summary strip.
+     *
+     * @return array{aktif: int, nonaktif: int}
+     */
+    public function statusSummary(?string $search = null, ?int $categoryId = null, ?string $status = null): array
     {
-        return $this->buildFilteredQuery($search, $categoryId, $status)->get();
+        $counts = $this->buildFilteredQuery($search, $categoryId, $status)
+            ->reorder()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        return [
+            'aktif' => (int) ($counts['aktif'] ?? 0),
+            'nonaktif' => (int) ($counts['nonaktif'] ?? 0),
+        ];
     }
 
     public function create(array $data): Equipment
@@ -49,7 +77,7 @@ class EquipmentService
 
     protected function buildFilteredQuery(?string $search, ?int $categoryId, ?string $status): Builder
     {
-        return Equipment::with('category')
+        return Equipment::query()
             ->when($search !== null && $search !== '', function (Builder $query) use ($search) {
                 $term = '%'.$search.'%';
                 $query->where(function (Builder $subQuery) use ($term) {
@@ -58,7 +86,6 @@ class EquipmentService
                 });
             })
             ->when($categoryId !== null, fn (Builder $query) => $query->where('category_id', $categoryId))
-            ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status))
-            ->latest();
+            ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status));
     }
 }

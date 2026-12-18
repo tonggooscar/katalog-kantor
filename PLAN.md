@@ -6,10 +6,10 @@
 > - **Status terbaru:** 18 Desember 2026 - seluruh P0/P1 selesai, QC round 2 tuntas, tooling demo Playwright + Chrome DevTools MCP tersedia; lihat §15
 > - **Repo:** `C:\wamp64\www\katalog-kantor`
 > - **Stack:** Laravel 13, PHP 8.3, Laravel Sanctum, SQLite/MySQL, Blade + Bootstrap lokal
-> - **Bukti otomatis terbaru:** `php artisan test` → **28 test lulus, 134 assertion**; `vendor/bin/pint --test` lulus
+> - **Bukti otomatis terbaru:** `php artisan test` → **31 test lulus, 165 assertion**; `vendor/bin/pint --test` lulus
 > - **Temuan utama:** halaman daftar belum mengambil data lewat HTTP ke REST API. **Sudah diperbaiki** pada 18 Desember 2026 (§6.1, T01-T04 di `TASKS.md`).
 >
-> **Koreksi QC round 2 (18 Des 2026):** sebagian catatan di dokumen ini berasal dari sesi branch `feat/api-single-endpoint`. Branch `feat/api-full-consumption` saat ini memakai **bearer token stateless** (tanpa `statefulApi()`) dan hasil test terbaru adalah **28 test / 134 assertion**. Rujukan terkini: `docs/qa/qc-report-round2.md`.
+> **Koreksi QC round 2 (18 Des 2026):** sebagian catatan di dokumen ini berasal dari sesi branch `feat/api-single-endpoint`. Branch `feat/api-full-consumption` saat ini memakai **bearer token stateless** (tanpa `statefulApi()`) dan hasil test terbaru adalah **31 test / 165 assertion**. Rujukan terkini: `docs/qa/qc-report-round2.md`.
 
 ---
 
@@ -94,14 +94,14 @@ Legenda:
 | 21 | Konfirmasi sebelum menghapus | ✅ | Modal Bootstrap `#confirmDialog`; dipakai ulang oleh tombol hapus. |
 | 22 | Tampilan menarik, rapi, responsif | ✅ | Diuji otomatis di viewport 360, 390, 768, dan 1440 (tanpa overflow; modal muat di ponsel) plus emulasi iPhone 13 Chromium. Spot-check device fisik/Safari tetap disarankan (`docs/qa/responsive.md`). |
 | 23 | Mudah digunakan | ✅ | Navigasi jelas, form label, error inline, modal konfirmasi. |
-| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 28 test lulus. |
+| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 31 test lulus. |
 
 ### 4.2 Pengujian & QA
 
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | Tiga test otomatis wajib tersedia | ✅ | Viewer tidak bisa mengubah, kode duplikat ditolak, update tanpa ganti kode berhasil. |
-| 2 | Seluruh test lulus | ✅ | 28 test, 134 assertion. |
+| 2 | Seluruh test lulus | ✅ | 31 test, 165 assertion. |
 | 3 | Test viewer ditolak di backend | ✅ | API: create/update/delete 403; Web: create/edit/update/delete 403. |
 | 4 | Test kode duplikat ditolak | ✅ | API create 422 + `assertJsonValidationErrors(['code'])`. |
 | 5 | Test update tanpa mengganti kode berhasil | ✅ | API dan web. |
@@ -559,7 +559,7 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 
 ## 13. Catatan Teknis Terbaru
 
-- `php artisan test`: **28 test / 134 assertion lulus**.
+- `php artisan test`: **31 test / 165 assertion lulus**.
 - `vendor/bin/pint --test`: lulus.
 - `git status`: bersih. Commit QC round 2: `597b4e6` (fix) dan `46648e8` (docs); belum di-push. Commit sebelumnya: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
 - CI: `.github/workflows/tests.yml` tersedia, belum dieksekusi di GitHub.
@@ -568,7 +568,7 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 - API memakai bearer token stateless (`statefulApi()` tidak dipakai) di branch full-consumption; fetch dari halaman Blade mengirim `Authorization: Bearer` dari `sessionStorage` (terverifikasi di browser).
 - Unique index `equipment.code` aktif; soft delete dipertahankan.
 - Login dibatasi 5 percobaan per menit.
-- QC round 2 (18 Des 2026): 28 test / 134 assertion, Pint lulus, 8 file JS valid; laporan di `docs/qa/qc-report-round2.md`.
+- QC round 2 (18 Des 2026): 31 test / 165 assertion, Pint lulus, 8 file JS valid; laporan di `docs/qa/qc-report-round2.md`.
 - Tooling global mesin: Playwright 1.66.1 + Chromium dan Chrome DevTools MCP 1.17.0; execution policy PowerShell `CurrentUser` = `RemoteSigned`. Panduan: `docs/qa/video-recording.md`.
 - Browser smoke: `docs/qa/browser-smoke.cjs` (16 pemeriksaan Playwright, exit 0/1) lulus.
 - UI checklist: `docs/qa/ui-checklist.cjs` (16 pemeriksaan: state, form mobile 422, fokus, target sentuh, Chromium/Edge/Firefox) lulus.
@@ -590,12 +590,12 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 |---|---|---|
 | API-driven daftar peralatan | Selesai | `equipment-list.js`, Network tab 200, `PLAN.md` §4.1 |
 | State loading/empty/error/retry/401 | Selesai | Screenshot `docs/qa/screenshots/` |
-| Kode unik + unique index | Selesai | Migration restore, 28 test lulus |
+| Kode unik + unique index | Selesai | Migration restore, 31 test lulus |
 | Pembatasan viewer di backend | Selesai | Test 403 web/API + browser |
 | Audit endpoint Equipment/Category | Selesai | `docs/qa/api-endpoints.md` (43 pemeriksaan, 2 bug diperbaiki) |
 | Kategori via seeder | Selesai | `DatabaseSeeder` idempotent |
 | Validasi & pesan Indonesia | Selesai | `lang/id`, `APP_LOCALE=id` |
-| Test otomatis | Selesai | 28 test / 134 assertion |
+| Test otomatis | Selesai | 31 test / 165 assertion |
 | Uji CRUD HTTP | Selesai | 28 pemeriksaan lulus |
 | Tampilan desktop | Selesai | Screenshot admin/viewer |
 | Tampilan ponsel | Sebagian | Video viewport 390px via Playwright; device/touch asli perlu manusia |
@@ -605,6 +605,7 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 | Live demo | Tidak diperlukan (ditutup) | Deployment bukan scope; CI/CD ekstra sudah ada |
 | Modal konfirmasi & sesi habis | Selesai | Diuji ulang di QC round 2 (batal, konfirmasi, Esc, 401 redirect) |
 | Tool QA global | Selesai | Playwright 1.66.1, Chrome DevTools MCP 1.17.0, `RemoteSigned` |
-| QC round 2 | Selesai | 28 test / 134 assertion; `docs/qa/qc-report-round2.md` |
+| QC round 2 | Selesai | 31 test / 165 assertion; `docs/qa/qc-report-round2.md` |
+| Pagination API | Selesai | `page`/`per_page` + meta, kontrol halaman UI, runtime 12/12 PASS |
 
 Detail per task dan cara menjalankannya ada di `TASKS.md`.

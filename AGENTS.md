@@ -117,7 +117,7 @@ php artisan test
 vendor/bin/pint --test
 ```
 
-Baseline branch ini: **28 test lulus**.
+Baseline branch ini: **31 test lulus**.
 
 Cakupan:
 

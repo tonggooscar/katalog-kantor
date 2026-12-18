@@ -111,4 +111,4 @@ Ini bertentangan dengan tujuan soft delete (menjaga jejak audit).
 - Semua endpoint Equipment dan Category merespons dengan status HTTP yang sesuai; tidak ada endpoint yang diam tanpa respons.
 - Pembatasan akses tulis berfungsi di backend untuk viewer (403) di web maupun API.
 - Validasi mengembalikan 422, data yang tidak ada 404, kategori terpakai 409.
-- Setelah perbaikan saat audit branch single-endpoint: **23 test / 126 assertion lulus**. Kondisi branch `feat/api-full-consumption` saat ini: **28 test / 134 assertion** (lihat `qc-report-round2.md`).
+- Setelah perbaikan saat audit branch single-endpoint: **23 test / 126 assertion lulus**. Kondisi branch `feat/api-full-consumption` saat ini: **31 test / 165 assertion** (lihat `qc-report-round2.md`).

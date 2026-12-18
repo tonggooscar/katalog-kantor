@@ -96,6 +96,20 @@
             </table>
         </div>
 
+        <nav class="pagination-wrap" data-pagination hidden aria-label="Navigasi halaman peralatan">
+            <ul class="pagination mb-0">
+                <li class="page-item disabled" data-page-prev>
+                    <button type="button" class="page-link">Sebelumnya</button>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link" data-page-info>Halaman 1 dari 1</span>
+                </li>
+                <li class="page-item disabled" data-page-next>
+                    <button type="button" class="page-link">Berikutnya</button>
+                </li>
+            </ul>
+        </nav>
+
         <div class="visually-hidden" aria-live="polite" data-live-status></div>
     </div>
 

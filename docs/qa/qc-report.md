@@ -5,7 +5,7 @@
 - **Lingkungan:** Windows, PHP 8.3, MySQL `katalog_kantor`, Chromium in-app
 - **Hasil akhir:** `php artisan test` = **20 test / 95 assertion lulus**; `vendor/bin/pint --test` lulus; seluruh file JS lolos `node --check`.
 
-> **Update QC round 2 (18 Des 2026):** angka di atas adalah hasil round 1. Kondisi terbaru: **28 test / 134 assertion**, lihat `qc-report-round2.md`.
+> **Update QC round 2 (18 Des 2026):** angka di atas adalah hasil round 1. Kondisi terbaru: **31 test / 165 assertion**, lihat `qc-report-round2.md`.
 
 ## Cakupan pemeriksaan
 

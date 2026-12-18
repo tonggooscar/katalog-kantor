@@ -16,7 +16,7 @@ QC round 2 menelusuri kode dan runtime pada 12 area (auth/otorisasi, validasi & 
 - **0 temuan High.**
 - **3 bug terkonfirmasi diperbaiki dan diverifikasi:** 2 Medium, 1 Low.
 - **1 risiko Medium masih terbuka** (race condition kode unik) dan **beberapa Low** yang perlu keputusan.
-- `php artisan test`: **28 test / 134 assertion lulus** (baseline 20 / 95).
+- `php artisan test`: **31 test / 165 assertion lulus** (baseline 20 / 95).
 - `vendor/bin/pint --test`: lulus.
 - Seluruh 8 file `public/js/*.js`: lolos `node --check`.
 - Matriks HTTP API: **55 PASS**, 2 INFO, **0 FAIL aplikasi**.
@@ -36,13 +36,13 @@ Tidak ada perubahan pada `.env`, token/kredensial, dependensi, branch, commit, a
 ## 3. Hasil Verifikasi Otomatis
 
 ```text
-php artisan test           -> 28 passed, 134 assertions
+php artisan test           -> 31 passed, 165 assertions
 vendor/bin/pint --test     -> passed
 node --check public/js/*   -> OK untuk 8 file
 php artisan route:list     -> 21 route (9 web shell + 12 API)
 ```
 
-Catatan: sebelum perbaikan baseline adalah 20 test / 95 assertion; regression test untuk setiap perbaikan menambah total menjadi 28 test / 134 assertion.
+Catatan: sebelum perbaikan baseline adalah 20 test / 95 assertion; regression test untuk setiap perbaikan menambah total menjadi 31 test / 165 assertion.
 
 ## 4. Matriks Ringkas Area Audit
 
@@ -123,7 +123,7 @@ Seluruh temuan round 2 sudah ditindaklanjuti pada sesi yang sama ("perbaiki semu
 | Item | Status | Catatan |
 |---|---|---|
 | Token API tanpa masa berlaku | Fixed | `config/sanctum.php` expiration default 7 hari (`SANCTUM_EXPIRATION`), diuji lewat feature test. |
-| `GET /api/equipments` tanpa pagination | Open - perlu keputusan | Perubahan kontrak + UI pagination adalah keputusan produk. |
+| `GET /api/equipments` tanpa pagination | Fixed | `page`/`per_page` (maks 100, default 15) + `meta` total/active/inactive; kontrol halaman di UI; feature test + runtime 12/12 PASS. |
 | Belum ada CSP | Fixed | CSP + security headers ditambahkan; Bootstrap tetap berjalan. |
 | Tidak ada test JS/browser otomatis | Sebagian | `docs/qa/browser-smoke.cjs` (16 assertion) dan `record-demo.cjs` tersedia memakai Playwright global; full E2E/CI masih butuh keputusan. |
 | Verifikasi mobile | Sebagian | Emulasi Chromium iPhone 13 (viewport/touch/DPR/UA) dan viewport 360/390/768/1440 lulus; device fisik/Safari butuh manusia. |
@@ -178,7 +178,7 @@ Seluruh temuan round 2 sudah ditindaklanjuti pada sesi yang sama ("perbaiki semu
 ## 11. Definition of Done
 
 - [x] F0-F6 dieksekusi.
-- [x] `php artisan test` lulus: 28 test / 134 assertion.
+- [x] `php artisan test` lulus: 31 test / 165 assertion.
 - [x] `vendor/bin/pint --test` lulus.
 - [x] Semua `public/js/*.js` lolos `node --check`.
 - [x] Bukti runtime: login admin/viewer, CRUD peralatan & kategori, kode duplikat, update tanpa ganti kode, 401/403/409/422, state loading/empty/error/retry, konfirmasi hapus.
@@ -200,7 +200,7 @@ Setelah laporan awal, seluruh temuan yang masih terbuka dikerjakan dalam sesi ya
 | QC2-004 | `category-list.js` kini menampilkan error state + retry jika `/api/user` gagal non-401. | Injeksi kegagalan di browser: error terlihat, retry tersedia, `aria-busy=false`. |
 | QC2-005 | 404 pada form edit peralatan dipetakan ke "Peralatan tidak ditemukan." dan submit dinonaktifkan. | Browser `/equipments/999999/edit`. |
 | QC2-006 | Form edit memakai `aria-busy`, submit disabled selama load, dan indikator `data-form-loading`. | Browser: loading terlihat -> data terisi -> submit aktif. |
-| QC2-007 | Angka test diselaraskan (28/134) dan dokumen QA branch lama diberi label historis. | Review dokumen. |
+| QC2-007 | Angka test diselaraskan (31/165) dan dokumen QA branch lama diberi label historis. | Review dokumen. |
 | QC2-008 | Filter API divalidasi: `status` dan `category_id` invalid -> 422 berbahasa Indonesia. | Feature test + browser `apiFetch('?status=rusak')`. |
 | QC2-009 | Meta strip menampilkan "angka mengikuti filter aktif" saat filter dipakai. | Browser filter `BRG`. |
 | QC2-010 | `UniqueConstraintViolationException` di service dipetakan ke 422 untuk equipment (`code`) dan kategori (`name`). | Feature test memicu unique constraint langsung. |
@@ -215,7 +215,7 @@ Setelah laporan awal, seluruh temuan yang masih terbuka dikerjakan dalam sesi ya
 ### 12.3 Verifikasi akhir
 
 ```text
-php artisan test           -> 28 passed, 134 assertions
+php artisan test           -> 31 passed, 165 assertions
 vendor/bin/pint --test     -> passed
 node --check public/js/*   -> OK untuk 8 file
 ```
@@ -247,3 +247,10 @@ Tooling ini dipasang **setelah** QC selesai; tidak mengubah hasil QC di atas.
 - **UI checklist:** `docs/qa/ui-checklist.cjs` lulus 16/16 setelah tiga perbaikan nyata: indikator fokus eksplisit 2px, target sentuh `.link-action` minimal 24x24, dan favicon SVG (menghilangkan 404 di Edge). Console bersih di Chromium, Edge, dan Firefox.
 - **Tidak ada dependensi proyek yang berubah** - tool global di mesin, bukan `composer.json`/`package.json`.
 - **Batasan:** rekaman Playwright hanya berisi halaman (tanpa chrome browser, DevTools, kursor OS, atau audio). Narasi suara tidak diperlukan; jika suatu saat video dengan Network tab dibutuhkan, gunakan Chrome headed + Xbox Game Bar/OBS.
+
+## 14. Pagination API (18 Des 2026)
+
+- `GET /api/equipments` menerima `page` dan `per_page` (1-100, default 15) dan mengembalikan `data`, `meta` (`current_page`, `last_page`, `per_page`, `total`, `from`, `to`, `active`, `inactive`), serta `links` (`prev`, `next`).
+- Ringkasan aktif/nonaktif dihitung dari seluruh hasil filter, bukan hanya halaman yang tampil.
+- UI daftar menampilkan kontrol Sebelumnya/Berikutnya, menyimpan `page` di URL, mereset ke halaman 1 saat filter berubah, dan mengoreksi halaman di luar rentang.
+- Bukti: 3 feature test baru (total **31 test / 165 assertion**), runtime browser **12/12 PASS** pada 22 data + kombinasi filter, screenshot di `docs/qa/screenshots/round2/pagination/`.

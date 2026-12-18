@@ -317,6 +317,90 @@ class EquipmentApiTest extends TestCase
             ]);
     }
 
+    public function test_index_is_paginated_with_summary(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Elektronik']);
+
+        for ($i = 1; $i <= 20; $i++) {
+            Equipment::create([
+                'category_id' => $category->id,
+                'code' => sprintf('EQ-PAGE-%02d', $i),
+                'name' => 'Peralatan '.$i,
+                'status' => $i <= 12 ? 'aktif' : 'nonaktif',
+            ]);
+        }
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/equipments?per_page=15')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('meta.per_page', 15)
+            ->assertJsonPath('meta.total', 20)
+            ->assertJsonPath('meta.active', 12)
+            ->assertJsonPath('meta.inactive', 8)
+            ->assertJsonCount(15, 'data');
+
+        $this->getJson('/api/equipments?per_page=15&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonCount(5, 'data');
+    }
+
+    public function test_index_rejects_invalid_pagination_params(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/equipments?per_page=0')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['per_page']);
+
+        $this->getJson('/api/equipments?per_page=101')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['per_page']);
+
+        $this->getJson('/api/equipments?per_page=abc')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['per_page']);
+
+        $this->getJson('/api/equipments?page=0')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['page']);
+    }
+
+    public function test_pagination_respects_filters(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Elektronik']);
+
+        for ($i = 1; $i <= 10; $i++) {
+            Equipment::create([
+                'category_id' => $category->id,
+                'code' => sprintf('EQ-FILTER-%02d', $i),
+                'name' => 'Peralatan '.$i,
+                'status' => $i <= 5 ? 'aktif' : 'nonaktif',
+            ]);
+        }
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/equipments?status=aktif&per_page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 5)
+            ->assertJsonPath('meta.active', 5)
+            ->assertJsonPath('meta.inactive', 0)
+            ->assertJsonCount(2, 'data');
+
+        $this->getJson('/api/equipments?status=aktif&per_page=2&page=3')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 3)
+            ->assertJsonCount(1, 'data');
+    }
+
     public function test_session_authenticated_user_can_logout_via_api(): void
     {
         $user = User::factory()->create();

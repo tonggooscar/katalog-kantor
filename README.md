@@ -17,7 +17,7 @@ Stack yang dipakai: Laravel 13, PHP 8.3+, SQLite/MySQL, Bootstrap (file-nya suda
 - Ringkasan jumlah peralatan dan kategori di halaman daftar peralatan.
 - Halaman error 403 dan 404 dengan tampilan yang sama seperti halaman lain.
 - Pesan validasi berbahasa Indonesia (`lang/id`).
-- 28 feature test untuk API dan shell halaman web.
+- 31 feature test untuk API dan shell halaman web.
 
 ## Keputusan desain
 
@@ -278,7 +278,34 @@ curl "http://localhost:8000/api/equipments?search=laptop&category_id=1&status=ak
   -H "Accept: application/json"
 ```
 
-Parameter yang didukung: `search` (kode atau nama), `category_id`, dan `status` (`aktif`/`nonaktif`). Ketiganya opsional.
+Parameter yang didukung: `search` (kode atau nama), `category_id`, `status` (`aktif`/`nonaktif`), `page`, dan `per_page` (1-100, default 15). Semua opsional; nilai filter yang tidak valid dibalas `422`.
+
+Respons daftar menyertakan metadata:
+
+```json
+{
+  "data": [ ],
+  "meta": {
+    "current_page": 1,
+    "last_page": 2,
+    "per_page": 15,
+    "total": 22,
+    "from": 1,
+    "to": 15,
+    "active": 12,
+    "inactive": 10
+  },
+  "links": { "prev": null, "next": "http://localhost:8000/api/equipments?page=2" }
+}
+```
+
+Contoh halaman kedua:
+
+```bash
+curl "http://localhost:8000/api/equipments?page=2&per_page=10" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
 
 ### Contoh CRUD
 
@@ -350,7 +377,7 @@ Atau lewat script Composer (menjalankan `config:clear` dulu):
 composer test
 ```
 
-Saat README ini ditulis, seluruh 28 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
+Saat README ini ditulis, seluruh 31 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
 
 Menjalankan file atau test tertentu:
 
