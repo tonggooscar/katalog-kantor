@@ -20,7 +20,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 6. Laporkan: file yang diubah, command yang dijalankan, hasil test, dan sisa risiko.
 
 **Baseline awal:** 17 test / 89 assertion.
-**Status 18 Des 2026:** 21 test / 117 assertion lulus; 17 dari 19 task selesai. T18 (video) dan T19 (live demo) menunggu manusia - persiapannya sudah tersedia di `docs/`.
+**Status 18 Des 2026:** 23 test / 126 assertion lulus; 17 dari 19 task selesai. T18 (video) dan T19 (live demo) menunggu manusia - persiapannya sudah tersedia di `docs/`.
 
 ---
 
@@ -646,7 +646,7 @@ Ikuti skrip demo di `PLAN.md` §8.2: login admin, tunjukkan Network tab, tambah,
 
 ### P1 - kualitas
 
-- [x] T06 test tambahan (21 test total)
+- [x] T06 test tambahan (23 test total)
 - [x] T07 lokalisasi (`lang/id`, `APP_LOCALE=id`)
 - [x] T08 seeder idempotent
 - [x] T09 Pint

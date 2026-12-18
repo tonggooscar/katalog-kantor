@@ -15,7 +15,7 @@ Stack yang dipakai: Laravel 13, PHP 8.3+, SQLite/MySQL, Bootstrap (file-nya suda
 - Ringkasan jumlah peralatan dan kategori di halaman daftar peralatan.
 - Halaman error 403 dan 404 dengan tampilan yang sama seperti halaman lain.
 - Pesan validasi berbahasa Indonesia (`lang/id`).
-- 21 feature test untuk alur web dan API.
+- 23 feature test untuk alur web dan API.
 
 ## Keputusan desain
 
@@ -348,7 +348,7 @@ Atau lewat script Composer (menjalankan `config:clear` dulu):
 composer test
 ```
 
-Saat README ini ditulis, seluruh 21 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
+Saat README ini ditulis, seluruh 23 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
 
 Menjalankan file atau test tertentu:
 

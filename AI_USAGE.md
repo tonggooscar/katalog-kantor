@@ -14,9 +14,9 @@ Dokumen ini mencatat bagian mana yang dikerjakan dengan bantuan AI, bagaimana ha
 | Area | Kontribusi AI | Verifikasi manusia/mesin |
 |---|---|---|
 | Perencanaan | Audit repo, `PLAN.md`, `TASKS.md`, prioritas P0/P1/P2 | Scope dan keputusan bisnis ditinjau kandidat |
-| API-driven list | `statefulApi()`, refactor controller, `equipment-list.js`, state loading/empty/error/retry/401 | 21 feature test + browser (fetch 200, tanpa error console) |
+| API-driven list | `statefulApi()`, refactor controller, `equipment-list.js`, state loading/empty/error/retry/401 | 23 feature test + browser (fetch 200, tanpa error console) |
 | Integritas kode | Migration unique index, validasi tanpa `whereNull`, test duplikat dan update | `php artisan test` dan `php artisan migrate` |
-| Test | Test field wajib, update ke kode lain, duplikat web, struktur respons | 21 test / 117 assertion lulus |
+| Test | Test field wajib, update ke kode lain, duplikat web, struktur respons | 23 test / 126 assertion lulus |
 | QA | Skrip HTTP `docs/qa/manual-crud.ps1`, 28 pemeriksaan, screenshot browser | Output mentah di `docs/qa/manual-crud-raw.txt` |
 | Responsif | Review CSS, simulasi media query mobile, menemukan bug selector `td` | Screenshot dan catatan di `docs/qa/responsive.md`; spot-check device mode disarankan |
 | Dokumentasi | README, koleksi Postman, skrip demo, panduan deploy | Ditinjau kandidat sebelum submit |

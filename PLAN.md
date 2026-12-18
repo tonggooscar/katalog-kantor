@@ -6,7 +6,7 @@
 > - **Status terbaru:** 18 Desember 2026 - seluruh P0/P1 selesai; lihat §15
 > - **Repo:** `C:\wamp64\www\katalog-kantor`
 > - **Stack:** Laravel 13, PHP 8.3, Laravel Sanctum, SQLite/MySQL, Blade + Bootstrap lokal
-> - **Bukti otomatis terbaru:** `php artisan test` → **21 test lulus, 117 assertion**; `vendor/bin/pint --test` lulus
+> - **Bukti otomatis terbaru:** `php artisan test` → **23 test lulus, 126 assertion**; `vendor/bin/pint --test` lulus
 > - **Temuan utama:** halaman daftar belum mengambil data lewat HTTP ke REST API. **Sudah diperbaiki** pada 18 Desember 2026 (§6.1, T01-T04 di `TASKS.md`).
 
 ---
@@ -92,14 +92,14 @@ Legenda:
 | 21 | Konfirmasi sebelum menghapus | ✅ | Modal Bootstrap `#confirmDialog`; dipakai ulang oleh tombol hapus. |
 | 22 | Tampilan menarik, rapi, responsif | ⚠️ | Desktop terverifikasi visual; kartu mobile diverifikasi via simulasi media query. Spot-check device mode oleh manusia masih disarankan (`docs/qa/responsive.md`). |
 | 23 | Mudah digunakan | ✅ | Navigasi jelas, form label, error inline, modal konfirmasi. |
-| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 21 test lulus. |
+| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 23 test lulus. |
 
 ### 4.2 Pengujian & QA
 
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | Tiga test otomatis wajib tersedia | ✅ | Viewer tidak bisa mengubah, kode duplikat ditolak, update tanpa ganti kode berhasil. |
-| 2 | Seluruh test lulus | ✅ | 21 test, 117 assertion. |
+| 2 | Seluruh test lulus | ✅ | 23 test, 126 assertion. |
 | 3 | Test viewer ditolak di backend | ✅ | API: create/update/delete 403; Web: create/edit/update/delete 403. |
 | 4 | Test kode duplikat ditolak | ✅ | API create 422 + `assertJsonValidationErrors(['code'])`. |
 | 5 | Test update tanpa mengganti kode berhasil | ✅ | API dan web. |
@@ -529,7 +529,7 @@ Cantumkan juga batasan: free tier, model yang dipakai, dan bagian mana yang dire
 
 ## 13. Catatan Teknis Terbaru
 
-- `php artisan test`: **21 test / 117 assertion lulus**.
+- `php artisan test`: **23 test / 126 assertion lulus**.
 - `vendor/bin/pint --test`: lulus.
 - `git status`: bersih. Commit: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
 - CI: `.github/workflows/tests.yml` tersedia, belum dieksekusi di GitHub.
@@ -554,11 +554,12 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 |---|---|---|
 | API-driven daftar peralatan | Selesai | `equipment-list.js`, Network tab 200, `PLAN.md` §4.1 |
 | State loading/empty/error/retry/401 | Selesai | Screenshot `docs/qa/screenshots/` |
-| Kode unik + unique index | Selesai | Migration restore, 21 test lulus |
+| Kode unik + unique index | Selesai | Migration restore, 23 test lulus |
 | Pembatasan viewer di backend | Selesai | Test 403 web/API + browser |
+| Audit endpoint Equipment/Category | Selesai | `docs/qa/api-endpoints.md` (43 pemeriksaan, 2 bug diperbaiki) |
 | Kategori via seeder | Selesai | `DatabaseSeeder` idempotent |
 | Validasi & pesan Indonesia | Selesai | `lang/id`, `APP_LOCALE=id` |
-| Test otomatis | Selesai | 21 test / 117 assertion |
+| Test otomatis | Selesai | 23 test / 126 assertion |
 | Uji CRUD HTTP | Selesai | 28 pemeriksaan lulus |
 | Tampilan desktop | Selesai | Screenshot admin/viewer |
 | Tampilan ponsel | Sebagian | Simulasi media query; device mode perlu manusia |
