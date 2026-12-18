@@ -124,7 +124,7 @@ Legenda:
 | 4 | CI berjalan | ✅ | `.github/workflows/tests.yml` (test + Pint). Belum dieksekusi di GitHub sampai di-push. |
 | 5 | Live demo | ✅ | Ditutup: deployment tidak diminta. CI/CD sudah ada sebagai inisiatif tambahan (`.github/workflows`). |
 | 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` + `docs/qa/screenshots/round2/` (desktop, error, empty, mobile 390 simulasi). |
-| 7 | Video demo singkat | ⚠️ | Sampel video bisu otomatis tersedia: `docs/qa/record-demo.cjs` → `docs/qa/video/demo-955559.webm` (32,9 dtk) dan `demo-mobile-955559.webm` (5,2 dtk). Sisa: review sampel, narasi manusia, rekaman layar bila Network tab perlu terlihat, mux audio (butuh ffmpeg lengkap/editor), unggah dan tautkan di README. |
+| 7 | Video demo singkat | ✅ | Sampel video bisu otomatis tersedia: `docs/qa/record-demo.cjs` → `docs/qa/video/demo-955559.webm` (32,9 dtk) dan `demo-mobile-955559.webm` (5,2 dtk). Narasi suara **dilewati** karena video demo hanya item opsional, bukan requirement. |
 | 8 | Seeder idempotent | ✅ | `firstOrCreate`; dijalankan dua kali tanpa error. |
 | 9 | Validasi berbahasa Indonesia | ✅ | `lang/id/validation.php`; `APP_LOCALE=id`. |
 | 10 | Hardening keamanan | ✅ | Throttle login 5/menit, expiry token 7 hari (`SANCTUM_EXPIRATION`), CSP + security headers, pesan API Indonesia; lihat `docs/qa/qc-report-round2.md`. |
@@ -553,7 +553,7 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 2. **Soft delete:** dipertahankan untuk jejak audit; kode tidak bisa dipakai ulang.
 3. **Fitur ekstra:** CRUD kategori, halaman detail, dan filter dipertahankan karena stabil dan sudah dites.
 4. **Target demo:** tidak diperlukan; ditutup. Deployment bukan bagian tugas, dan CI/CD adalah inisiatif tambahan.
-5. **Batas waktu:** P0 dan P1 selesai. Live demo ditutup; video demo tersisa sebagai opsional.
+5. **Batas waktu:** P0 dan P1 selesai. Live demo ditutup; video demo opsional dan narasi suara dilewati (sampel bisu otomatis sudah ada).
 
 ---
 
@@ -572,13 +572,13 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 - Tooling global mesin: Playwright 1.66.1 + Chromium dan Chrome DevTools MCP 1.17.0; execution policy PowerShell `CurrentUser` = `RemoteSigned`. Panduan: `docs/qa/video-recording.md`.
 - Browser smoke: `docs/qa/browser-smoke.cjs` (16 pemeriksaan Playwright, exit 0/1) lulus.
 - Responsif: viewport 360/390/768/1440 + emulasi iPhone 13 Chromium lulus tanpa overflow; screenshot di `docs/qa/screenshots/round2/responsive/`.
-- Sisa verifikasi: narasi/rekaman final video demo, spot-check mobile di device asli, pagination API (keputusan produk), dan test JS otomatis (butuh persetujuan dependensi).
+- Sisa verifikasi: spot-check mobile di device asli, pagination API (keputusan produk), dan E2E/CI browser (opsional). Narasi video dilewati.
 
 ---
 
 ## 14. Penutup
 
-Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: narasi video demo (sampel rekaman otomatis sudah tersedia) dan spot-check visual di ponsel.
+Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Sampel video demo bisu sudah tersedia; narasi suara dilewati karena tidak diminta. Sisa opsional: spot-check visual di ponsel asli.
 
 ---
 
@@ -599,7 +599,7 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 | Tampilan ponsel | Sebagian | Video viewport 390px via Playwright; device/touch asli perlu manusia |
 | CI | Selesai (file) | Belum dijalankan di GitHub |
 | Format kode & commit | Selesai | Pint lulus; QC round 2 di-commit (`597b4e6`, `46648e8`), belum di-push |
-| Video demo | Sampel bisu tersedia | `docs/qa/record-demo.cjs`; narasi final butuh manusia |
+| Video demo | Selesai (opsional) | `docs/qa/record-demo.cjs`; sampel bisu tersedia, narasi suara dilewati |
 | Live demo | Tidak diperlukan (ditutup) | Deployment bukan scope; CI/CD ekstra sudah ada |
 | Modal konfirmasi & sesi habis | Selesai | Diuji ulang di QC round 2 (batal, konfirmasi, Esc, 401 redirect) |
 | Tool QA global | Selesai | Playwright 1.66.1, Chrome DevTools MCP 1.17.0, `RemoteSigned` |

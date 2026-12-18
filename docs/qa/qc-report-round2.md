@@ -226,7 +226,7 @@ Uji browser tambahan: CSP tanpa error, `window.jQuery === undefined`, modal konf
 - **Pagination** `GET /api/equipments` - keputusan produk (kontrak API + UI).
 - **Test JS/browser otomatis** - butuh persetujuan dependensi baru.
 - **Spot-check mobile** di device mode/HP asli - butuh manusia.
-- **Video demo** (jika masih dibutuhkan untuk presentasi) - butuh manusia.
+- **Video demo bernarasi** - dilewati karena tidak diminta; sampel bisu otomatis sudah tersedia.
 
 ## 13. Pembaruan Tooling Demo (18 Des 2026)
 
@@ -244,4 +244,4 @@ Tooling ini dipasang **setelah** QC selesai; tidak mengubah hasil QC di atas.
 - **Perekam demo:** `docs/qa/record-demo.cjs` diuji end-to-end; menghasilkan `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720 VP9) dan `demo-mobile-955559.webm` (5,2 dtk, 390x844 VP9).
 - **Panduan:** `docs/qa/video-recording.md` (konfigurasi MCP, alur kerja, konversi, batasan).
 - **Tidak ada dependensi proyek yang berubah** - tool global di mesin, bukan `composer.json`/`package.json`.
-- **Batasan:** rekaman Playwright hanya berisi halaman (tanpa chrome browser, DevTools, kursor OS, atau audio); untuk video bernarasi dengan Network tab terlihat, gunakan Chrome headed + Xbox Game Bar/OBS.
+- **Batasan:** rekaman Playwright hanya berisi halaman (tanpa chrome browser, DevTools, kursor OS, atau audio). Narasi suara tidak diperlukan; jika suatu saat video dengan Network tab dibutuhkan, gunakan Chrome headed + Xbox Game Bar/OBS.

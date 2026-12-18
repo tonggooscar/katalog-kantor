@@ -25,7 +25,7 @@ Dokumen ini mencatat bagian mana yang dikerjakan dengan bantuan AI, bagaimana ha
 
 ## Yang tetap dikerjakan manusia
 
-- Merekam video demo dengan narasi.
+- Merekam video demo bernarasi (dilewati; video hanya opsional).
 - Melakukan deploy live demo dan menyediakan akun demo.
 - Spot-check tampilan di device mode ponsel asli.
 - Menentukan keputusan bisnis (misalnya strategi soft delete vs kode unik).

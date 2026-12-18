@@ -46,7 +46,7 @@ Hasil akhir yang diharapkan:
 - Penambahan dependensi (Composer/npm) baru.
 - Uji di device fisik asli atau browser selain yang tersedia di sesi.
 - Load testing skala besar, penetration testing formal, atau audit legal.
-- Video demo (butuh manusia).
+- Video demo bernarasi (dilewati; sampel bisu sudah ada).
 
 ---
 
@@ -477,7 +477,7 @@ QC dinyatakan selesai hanya jika:
 | Chrome DevTools MCP | 1.17.0 (global npm) | Chrome stable di `C:\Program Files\Google\Chrome\Application\chrome.exe`. |
 | PowerShell execution policy | `CurrentUser` = `RemoteSigned` | Shim `.ps1` npm kini bisa dipanggil langsung; `.cmd` tetap fallback. |
 | Perekam demo | `docs/qa/record-demo.cjs` | Panduan: `docs/qa/video-recording.md`. |
-| Sampel video | `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720), `demo-mobile-955559.webm` (5,2 dtk, 390x844) | Video bisu + caption; narasi final butuh manusia. |
+| Sampel video | `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720), `demo-mobile-955559.webm` (5,2 dtk, 390x844) | Video bisu + caption; narasi suara dilewati (tidak diminta). |
 
 Tidak ada dependensi proyek yang berubah; tool ini global di mesin. Hasil QC otomatis tetap 28 test / 134 assertion.
 

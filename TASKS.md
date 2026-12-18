@@ -20,7 +20,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 6. Laporkan: file yang diubah, command yang dijalankan, hasil test, dan sisa risiko.
 
 **Baseline awal:** 17 test / 89 assertion.
-**Status 18 Des 2026:** 28 test / 134 assertion lulus; 18 dari 19 task selesai. T19 (live demo) ditutup karena tidak diminta; T18 (video) opsional dan butuh manusia.
+**Status 18 Des 2026:** 28 test / 134 assertion lulus; 18 dari 19 task selesai. T19 (live demo) ditutup karena tidak diminta; T18 (video) opsional - sampel bisu otomatis tersedia, narasi suara dilewati.
 
 ---
 
@@ -35,7 +35,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 | **Batch 5 (P2)** | T11, T12, T13, T14 | `AI-READY` / `AI+REVIEW` | CI, dokumentasi, koleksi API, hardening. |
 | **Batch 6 (P2)** | T15 | `AI+REVIEW` | Layout kartu mobile; perlu cek visual. |
 | **Batch 7 (QA)** | T16, T17 | `AI-READY` / `AI+REVIEW` | AI menjalankan uji HTTP/browser dan menyusun bukti; manusia spot-check visual. |
-| **Batch 7 (Presentasi)** | T18, T19 | `HUMAN` / `CLOSED` | T18 rekaman video butuh manusia; T19 ditutup (deployment tidak diminta). |
+| **Batch 7 (Presentasi)** | T18, T19 | `OPSIONAL` / `CLOSED` | T18 sampel bisu otomatis (narasi suara dilewati); T19 ditutup (deployment tidak diminta). |
 
 **Keputusan Batch 2:** strategi kode unik sudah dipilih (Opsi B, lihat T05).
 
@@ -606,7 +606,7 @@ Viewport: 360x640, 390x844, 768x1024, 1440x900.
 
 Ikuti skrip demo di `PLAN.md` §8.2: login admin, tunjukkan Network tab, tambah, duplikat, edit tanpa ganti kode, hapus + konfirmasi, login viewer, 403, mobile, test.
 
-**Pembagian kerja:** AI menyiapkan skrip, storyboard, urutan langkah, dan teks narasi. Perekaman layar + narasi tetap dilakukan manusia karena butuh suara dan aplikasi yang berjalan di mesin sendiri.
+**Pembagian kerja:** AI menyiapkan skrip, storyboard, urutan langkah, teks narasi, dan perekam video otomatis (`docs/qa/record-demo.cjs`). Narasi suara **dilewati** karena video demo hanya opsional; jika suatu saat diperlukan, perekaman suara tetap dilakukan manusia.
 
 **Acceptance criteria:**
 
@@ -653,7 +653,7 @@ Acceptance criteria lama tidak berlaku. Tidak ada sisa pekerjaan deploy untuk ta
 - [x] T13 koleksi API
 - [x] T14 hardening (throttle login)
 - [x] T15 layout mobile kartu
-- [ ] T18 video demo (persiapan selesai: `docs/demo-script.md`; rekaman butuh manusia)
+- [x] T18 video demo - sampel bisu otomatis (`docs/qa/record-demo.cjs`); narasi suara dilewati (tidak diminta)
 - [x] T19 live demo - ditutup: deployment tidak diminta (CI/CD ekstra sudah ada)
 
 ---
