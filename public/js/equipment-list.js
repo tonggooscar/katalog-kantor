@@ -6,13 +6,11 @@
         return;
     }
 
+    var api = window.KatalogApi;
     var apiUrl = root.getAttribute('data-api-url');
-    var isAdmin = root.getAttribute('data-is-admin') === '1';
-    var loginUrl = root.getAttribute('data-login-url') || '/login';
     var templates = {
         show: root.getAttribute('data-show-url-template') || '',
-        edit: root.getAttribute('data-edit-url-template') || '',
-        delete: root.getAttribute('data-delete-url-template') || ''
+        edit: root.getAttribute('data-edit-url-template') || ''
     };
 
     var loading = root.querySelector('[data-state-loading]');
@@ -28,7 +26,9 @@
     var summary = document.querySelector('[data-summary]');
     var form = document.querySelector('[data-filter-form]');
     var reset = document.querySelector('[data-filter-reset]');
+    var categoryFilter = document.querySelector('[data-category-filter]');
     var controller = null;
+    var isAdmin = false;
 
     function setState(state, message) {
         loading.hidden = state !== 'loading';
@@ -36,10 +36,6 @@
         empty.hidden = state !== 'empty';
         data.hidden = state !== 'data';
         root.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
-
-        if (state === 'error' && message) {
-            errorMessage.textContent = message;
-        }
 
         if (live) {
             live.textContent = message || '';
@@ -86,22 +82,6 @@
         });
     }
 
-    function formatDate(value) {
-        if (!value) {
-            return '-';
-        }
-
-        var date = new Date(value);
-        if (isNaN(date.getTime())) {
-            return '-';
-        }
-
-        return new Intl.DateTimeFormat('id-ID', {
-            dateStyle: 'medium',
-            timeStyle: 'short'
-        }).format(date);
-    }
-
     function cell(label, className) {
         var td = document.createElement('td');
         if (label) {
@@ -141,7 +121,7 @@
         status.appendChild(badge);
 
         var updated = cell('Diperbarui', 'text-secondary');
-        updated.textContent = formatDate(item.updated_at);
+        updated.textContent = api.formatDate(item.updated_at);
 
         var actions = cell('Aksi');
         var wrap = document.createElement('div');
@@ -164,18 +144,17 @@
                 wrap.appendChild(edit);
             }
 
-            if (templates.delete) {
-                var remove = document.createElement('button');
-                remove.type = 'button';
-                remove.className = 'link-action is-danger';
-                remove.setAttribute('data-bs-toggle', 'modal');
-                remove.setAttribute('data-bs-target', '#confirmDialog');
-                remove.setAttribute('data-action', templates.delete.replace('__ID__', String(item.id)));
-                remove.setAttribute('data-label', 'Peralatan "' + (item.name || '') + '"');
-                remove.setAttribute('data-text', 'akan dihapus dari katalog.');
-                remove.textContent = 'Hapus';
-                wrap.appendChild(remove);
-            }
+            var remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'link-action is-danger';
+            remove.setAttribute('data-bs-toggle', 'modal');
+            remove.setAttribute('data-bs-target', '#confirmDialog');
+            remove.setAttribute('data-confirm-url', '/api/equipments/' + encodeURIComponent(item.id));
+            remove.setAttribute('data-confirm-method', 'DELETE');
+            remove.setAttribute('data-confirm-label', 'Peralatan "' + (item.name || '') + '"');
+            remove.setAttribute('data-confirm-text', 'akan dihapus dari katalog.');
+            remove.textContent = 'Hapus';
+            wrap.appendChild(remove);
         }
 
         actions.appendChild(wrap);
@@ -203,35 +182,7 @@
 
         setState('loading', 'Memuat data peralatan...');
 
-        fetch(buildUrl(), {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            credentials: 'same-origin',
-            cache: 'no-store',
-            signal: controller.signal
-        })
-            .then(function (response) {
-                if (response.status === 401) {
-                    var unauthorized = new Error('Sesi Anda berakhir. Silakan masuk kembali.');
-                    unauthorized.state = 'unauthorized';
-                    throw unauthorized;
-                }
-
-                if (response.status === 403) {
-                    var forbidden = new Error('Akses ditolak. Anda tidak berhak membuka data ini.');
-                    forbidden.state = 'forbidden';
-                    throw forbidden;
-                }
-
-                if (!response.ok) {
-                    throw new Error('Server mengembalikan status ' + response.status + '.');
-                }
-
-                return response.json();
-            })
+        api.apiFetch(buildUrl(), { signal: controller.signal })
             .then(function (payload) {
                 var items = Array.isArray(payload.data) ? payload.data : [];
 
@@ -252,21 +203,8 @@
                 setState('data', items.length + ' peralatan dimuat.');
             })
             .catch(function (error) {
-                if (error.name === 'AbortError') {
+                if (error.name === 'AbortError' || error.status === 401) {
                     return;
-                }
-
-                if (error.state === 'unauthorized') {
-                    errorMessage.replaceChildren();
-                    errorMessage.textContent = error.message + ' ';
-                    var login = document.createElement('a');
-                    login.href = loginUrl;
-                    login.textContent = 'Masuk di sini.';
-                    errorMessage.appendChild(login);
-                } else if (error instanceof TypeError || error.message === 'Failed to fetch') {
-                    errorMessage.textContent = 'Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.';
-                } else {
-                    errorMessage.textContent = error.message || 'Terjadi kesalahan saat mengambil data peralatan.';
                 }
 
                 if (summary) {
@@ -274,10 +212,39 @@
                 }
 
                 setState('error');
+                errorMessage.textContent = error.message || 'Terjadi kesalahan saat mengambil data peralatan.';
                 if (live) {
                     live.textContent = 'Gagal memuat data peralatan.';
                 }
             });
+    }
+
+    function prefillFilter() {
+        if (!form) {
+            return;
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        Array.prototype.forEach.call(form.elements, function (element) {
+            if (element.name && params.has(element.name)) {
+                element.value = params.get(element.name);
+            }
+        });
+    }
+
+    function loadCategories() {
+        if (!categoryFilter) {
+            return Promise.resolve();
+        }
+
+        return api.apiFetch('/api/categories').then(function (payload) {
+            (payload.data || []).forEach(function (category) {
+                var option = document.createElement('option');
+                option.value = String(category.id);
+                option.textContent = category.name;
+                categoryFilter.appendChild(option);
+            });
+        });
     }
 
     if (retry) {
@@ -300,5 +267,14 @@
         });
     }
 
-    load();
+    api.requireUser()
+        .then(function () {
+            isAdmin = api.isAdmin();
+            return loadCategories();
+        })
+        .then(function () {
+            prefillFilter();
+            load();
+        })
+        .catch(function () {});
 })();

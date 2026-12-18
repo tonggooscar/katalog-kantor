@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Peralatan — Katalog Kantor')
+@section('title', 'Tambah Peralatan - Katalog Kantor')
 
 @section('content')
     <div class="page-head">
@@ -11,9 +11,9 @@
     </div>
 
     <div class="panel panel-narrow">
-        <form method="POST" action="{{ route('equipments.store') }}">
-            @csrf
+        <div class="alert alert-danger m-3 mb-0" role="alert" data-form-error hidden></div>
 
+        <form data-equipment-form data-mode="create">
             <div class="panel-pad">
                 @include('equipments._form')
             </div>
@@ -25,3 +25,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/equipment-form.js') }}" defer></script>
+@endpush

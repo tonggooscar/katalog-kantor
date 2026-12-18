@@ -9,16 +9,13 @@
             <p class="page-sub">Inventaris peralatan kantor beserta kategori dan statusnya.</p>
         </div>
 
-        @if (auth()->user()->isAdmin())
-            <a href="{{ route('equipments.create') }}" class="btn btn-primary">+ Tambah Peralatan</a>
-        @endif
+        <a href="{{ route('equipments.create') }}" class="btn btn-primary" data-admin-only hidden>+ Tambah Peralatan</a>
     </div>
 
     <div class="meta-strip" data-summary hidden>
         <span><b data-summary-total>0</b> peralatan</span>
         <span><b data-summary-active>0</b> aktif</span>
         <span><b data-summary-inactive>0</b> nonaktif</span>
-        <span><b>{{ $categories->count() }}</b> kategori</span>
     </div>
 
     <form method="GET" action="{{ route('equipments.index') }}" class="panel panel-pad mb-3" data-filter-form>
@@ -36,11 +33,8 @@
 
             <div class="col-6 col-md-3">
                 <label for="category_id" class="form-label">Kategori</label>
-                <select id="category_id" name="category_id" class="form-select form-select-sm">
+                <select id="category_id" name="category_id" class="form-select form-select-sm" data-category-filter>
                     <option value="">Semua kategori</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
                 </select>
             </div>
 
@@ -65,12 +59,9 @@
     <div
         class="panel"
         data-equipment-index
-        data-api-url="{{ $apiUrl }}"
-        data-is-admin="{{ auth()->user()->isAdmin() ? '1' : '0' }}"
-        data-login-url="{{ route('login') }}"
+        data-api-url="{{ url('/api/equipments') }}"
         data-show-url-template="{{ route('equipments.show', ['equipment' => '__ID__']) }}"
         data-edit-url-template="{{ route('equipments.edit', ['equipment' => '__ID__']) }}"
-        data-delete-url-template="{{ route('equipments.destroy', ['equipment' => '__ID__']) }}"
     >
         <div class="empty" data-state-loading>
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
@@ -109,8 +100,7 @@
 
     <noscript>
         <div class="alert alert-info mt-3" role="status">
-            Halaman daftar membutuhkan JavaScript. Data juga tersedia langsung di
-            <a href="{{ $apiUrl }}">{{ $apiUrl }}</a>.
+            Halaman ini membutuhkan JavaScript untuk mengambil data dari API.
         </div>
     </noscript>
 @endsection

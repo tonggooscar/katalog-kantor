@@ -21,13 +21,41 @@
             var $trigger = $(event.relatedTarget);
             var $dialog = $(this);
 
-            $dialog.find('[data-confirm-form]').attr('action', $trigger.data('action'));
-            $dialog.find('[data-confirm-label]').text($trigger.data('label') || 'Data ini');
-            $dialog.find('[data-confirm-text]').text($trigger.data('text') || 'akan dihapus.');
+            $dialog.find('[data-confirm-label]').text($trigger.attr('data-confirm-label') || 'Data ini');
+            $dialog.find('[data-confirm-text]').text($trigger.attr('data-confirm-text') || 'akan dihapus.');
+            $dialog.data('confirm-url', $trigger.attr('data-confirm-url'));
+            $dialog.data('confirm-method', $trigger.attr('data-confirm-method') || 'DELETE');
+            $dialog.data('confirm-redirect', $trigger.attr('data-confirm-redirect'));
+        });
+
+        $('#confirmDialog').on('click', '[data-confirm-ok]', function () {
+            var $dialog = $('#confirmDialog');
+            var url = $dialog.data('confirm-url');
+
+            if (!url || !window.KatalogApi) {
+                return;
+            }
+
+            var $button = $(this).prop('disabled', true);
+
+            window.KatalogApi.apiFetch(url, { method: $dialog.data('confirm-method') || 'DELETE' })
+                .then(function () {
+                    window.KatalogApi.flash('Data berhasil dihapus.');
+                    var redirect = $dialog.data('confirm-redirect');
+                    if (redirect) {
+                        window.location.replace(redirect);
+                    } else {
+                        window.location.reload();
+                    }
+                })
+                .catch(function (error) {
+                    window.alert(error.message);
+                    $button.prop('disabled', false);
+                });
         });
 
         $('#confirmDialog').on('hidden.bs.modal', function () {
-            $(this).find('[data-confirm-form]').attr('action', '');
+            $(this).removeData('confirm-url').removeData('confirm-method').removeData('confirm-redirect');
         });
     });
 })(jQuery);

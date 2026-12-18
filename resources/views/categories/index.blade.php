@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kategori — Katalog Kantor')
+@section('title', 'Kategori - Katalog Kantor')
 
 @section('content')
     <div class="page-head">
@@ -9,61 +9,55 @@
             <p class="page-sub">Pengelompokan peralatan. Kategori yang masih dipakai tidak dapat dihapus.</p>
         </div>
 
-        @if (auth()->user()->isAdmin())
-            <a href="{{ route('categories.create') }}" class="btn btn-primary">+ Tambah Kategori</a>
-        @endif
+        <a href="{{ route('categories.create') }}" class="btn btn-primary" data-admin-only hidden>+ Tambah Kategori</a>
     </div>
 
-    <div class="panel">
-        @if ($categories->isEmpty())
-            <div class="empty">
-                <strong>Belum ada kategori</strong>
-                Tambahkan kategori terlebih dahulu sebelum mengisi peralatan.
-            </div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Nama</th>
-                            <th>Peralatan</th>
-                            <th class="col-actions">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($categories as $category)
-                            <tr>
-                                <td>{{ $category->name }}</td>
-                                <td class="text-secondary">{{ $category->equipments_count }}</td>
-                                <td>
-                                    <div class="row-actions">
-                                        <a
-                                            href="{{ route('equipments.index', ['category_id' => $category->id]) }}"
-                                            class="link-action"
-                                        >Lihat peralatan</a>
+    <div
+        class="panel"
+        data-category-index
+        data-api-url="{{ url('/api/categories') }}"
+        data-edit-url-template="{{ route('categories.edit', ['category' => '__ID__']) }}"
+        data-equipments-url="{{ route('equipments.index') }}"
+    >
+        <div class="empty" data-state-loading>
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Memuat data kategori...
+        </div>
 
-                                        @if (auth()->user()->isAdmin())
-                                            <a href="{{ route('categories.edit', $category) }}" class="link-action">Edit</a>
+        <div class="empty" data-state-error hidden role="alert">
+            <strong>Gagal memuat data</strong>
+            <p class="mb-3" data-error-message>Terjadi kesalahan saat mengambil data kategori.</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-retry>Coba lagi</button>
+        </div>
 
-                                            @if ($category->equipments_count === 0)
-                                                <button
-                                                    type="button"
-                                                    class="link-action is-danger"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#confirmDialog"
-                                                    data-action="{{ route('categories.destroy', $category) }}"
-                                                    data-label="Kategori “{{ $category->name }}”"
-                                                    data-text="akan dihapus."
-                                                >Hapus</button>
-                                            @endif
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+        <div class="empty" data-state-empty hidden>
+            <strong>Belum ada kategori</strong>
+            <span>Tambahkan kategori terlebih dahulu sebelum mengisi peralatan.</span>
+        </div>
+
+        <div class="table-responsive" data-state-data hidden>
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Peralatan</th>
+                        <th class="col-actions">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody data-rows></tbody>
+            </table>
+        </div>
+
+        <div class="visually-hidden" aria-live="polite" data-live-status></div>
     </div>
+
+    <noscript>
+        <div class="alert alert-info mt-3" role="status">
+            Halaman ini membutuhkan JavaScript untuk mengambil data dari API.
+        </div>
+    </noscript>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/category-list.js') }}" defer></script>
+@endpush

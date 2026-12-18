@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -237,5 +238,37 @@ class EquipmentApiTest extends TestCase
             ->postJson('/api/logout')
             ->assertStatus(200)
             ->assertJsonPath('message', 'Logout berhasil');
+    }
+
+    public function test_user_can_login_via_api(): void
+    {
+        User::factory()->create([
+            'email' => 'login@kantor.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => 'login@kantor.com',
+            'password' => 'password',
+        ])->assertStatus(200)
+            ->assertJsonPath('user.email', 'login@kantor.com')
+            ->assertJsonStructure([
+                'access_token',
+                'token_type',
+                'user' => ['id', 'name', 'email', 'role'],
+            ]);
+    }
+
+    public function test_invalid_credentials_are_rejected_by_api_login(): void
+    {
+        User::factory()->create([
+            'email' => 'login@kantor.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => 'login@kantor.com',
+            'password' => 'salah',
+        ])->assertStatus(401);
     }
 }

@@ -1,7 +1,7 @@
 # AGENTS.md - Katalog Kantor
 
-> **Branch aktif:** `feat/api-single-endpoint`
-> **Fokus branch:** UI hanya mengonsumsi **satu** endpoint API, yaitu `GET /api/equipments`.
+> **Branch aktif:** `feat/api-full-consumption`
+> **Fokus branch:** frontend mengonsumsi **seluruh 12 endpoint API** yang tersedia.
 
 ## Ringkasan proyek
 
@@ -12,13 +12,54 @@ Aplikasi Laravel 13 untuk mendata peralatan kantor dengan dua peran:
 
 Stack: PHP 8.3+, Laravel 13, Laravel Sanctum, MySQL/SQLite, Blade + Bootstrap lokal (tanpa npm/Vite). Asset ada di `public/vendor`.
 
-## Aturan branch ini (jangan dilanggar)
+## Arsitektur branch ini
 
-1. Satu-satunya request API dari frontend adalah `GET /api/equipments` di `public/js/equipment-list.js`.
-2. CRUD tetap memakai session web + form Blade + redirect, bukan fetch.
-3. Jangan memindahkan form/aksi ke API di branch ini. Implementasi konsumsi penuh ada di branch terpisah `feat/api-full-consumption`.
-4. Pembatasan akses tulis tetap di backend: middleware `admin` di grup route web dan API. Jangan hanya menyembunyikan tombol.
-5. Endpoint API lain tetap boleh ada dan dites; aturannya hanya soal apa yang **dikonsumsi UI**.
+Branch ini memakai pendekatan **API-first frontend**:
+
+1. Route web hanya mengembalikan **shell HTML**. Tidak ada route web untuk menulis data.
+2. Semua data dan aksi diambil JavaScript lewat JSON API.
+3. Autentikasi API memakai **bearer token** yang disimpan di `sessionStorage` (`katalog_api_token`).
+4. API bersifat **stateless** untuk branch ini: `statefulApi()` sengaja tidak dipakai, sehingga session web tidak menimpa bearer token.
+5. Halaman web bersifat publik sebagai shell; data tetap dilindungi endpoint API (`auth:sanctum`).
+6. UI menyembunyikan aksi tulis untuk viewer, tetapi pembatasan sebenarnya ada di middleware `admin` pada API.
+
+## Pemetaan konsumsi endpoint
+
+| Endpoint | Pemakai |
+|---|---|
+| `POST /api/login` | `public/js/auth.js` |
+| `POST /api/logout` | `public/js/auth.js` |
+| `GET /api/user` | `public/js/api.js` |
+| `GET /api/categories` | `equipment-list.js` (filter), `equipment-form.js`, `category-list.js`, `category-form.js` (edit) |
+| `POST /api/categories` | `category-form.js` |
+| `PUT /api/categories/{id}` | `category-form.js` |
+| `DELETE /api/categories/{id}` | `category-list.js` lewat modal konfirmasi |
+| `GET /api/equipments` | `equipment-list.js` |
+| `GET /api/equipments/{id}` | `equipment-show.js`, `equipment-form.js` (edit) |
+| `POST /api/equipments` | `equipment-form.js` |
+| `PUT /api/equipments/{id}` | `equipment-form.js` |
+| `DELETE /api/equipments/{id}` | `equipment-list.js`, `equipment-show.js` lewat modal konfirmasi |
+
+Tidak ada endpoint API yang tersisa tanpa konsumen di branch ini.
+
+## Struktur file
+
+```text
+routes/web.php                  shell halaman saja (tanpa route tulis)
+routes/api.php                  12 endpoint JSON
+app/Http/Controllers/Web/       controller shell (tanpa query data)
+app/Http/Controllers/Api/       controller JSON
+public/js/api.js               client API: token, fetch, 401, error, user, flash
+public/js/auth.js              login/logout dan render header
+public/js/equipment-list.js    daftar + filter + hapus peralatan
+public/js/equipment-form.js    tambah/ubah peralatan
+public/js/equipment-show.js    detail + hapus peralatan
+public/js/category-list.js     daftar + hapus kategori
+public/js/category-form.js     tambah/ubah kategori
+public/js/katalog.js           modal konfirmasi hapus
+resources/views/               shell Blade
+tests/Feature/                 feature test API + shell
+```
 
 ## Menjalankan
 
@@ -48,37 +89,26 @@ php artisan serve
 | Admin | `admin@kantor.com` | `password` |
 | Viewer | `viewer@kantor.com` | `password` |
 
-## Arsitektur
+## Aturan kerja (jangan dilanggar)
 
-- `routes/web.php` - halaman dan CRUD web (session auth).
-- `routes/api.php` - JSON API (`auth:sanctum`, tulis data lewat middleware `admin`).
-- `app/Http/Controllers/Web/` - controller Blade.
-- `app/Http/Controllers/Api/` - controller JSON.
-- `app/Http/Requests/` - validasi store/update.
-- `app/Services/` - logika bisnis (`AuthService`, `CategoryService`, `EquipmentService`).
-- `resources/views/` - halaman Blade.
-- `public/js/equipment-list.js` - satu-satunya konsumen API di UI.
-- `public/js/katalog.js` - modal konfirmasi hapus dan alert.
-
-## Endpoint API yang tersedia
-
-Semua ada dan berfungsi, tetapi hanya yang bertanda **(dikonsumsi UI)** dipakai frontend:
-
-- Auth: `POST /api/login`, `POST /api/logout`, `GET /api/user`
-- Kategori: `GET /api/categories`, `POST /api/categories`, `PUT /api/categories/{id}`, `DELETE /api/categories/{id}`
-- Peralatan: `GET /api/equipments` **(dikonsumsi UI)**, `GET /api/equipments/{id}`, `POST /api/equipments`, `PUT /api/equipments/{id}`, `DELETE /api/equipments/{id}`
-
-Halaman daftar peralatan mengambil data dari `GET /api/equipments`; halaman lain memakai data server-side.
+1. Semua request API dari frontend harus lewat `public/js/api.js`, bukan `fetch` mentah.
+2. Jangan menambah route web untuk menulis data. CRUD hanya lewat API.
+3. Jangan memakai session web untuk autentikasi API di branch ini; pakai bearer token.
+4. Jangan menyimpan token di `localStorage` kecuali ada keputusan eksplisit; default `sessionStorage`.
+5. Jangan melemahkan middleware `admin`. Menyembunyikan tombol bukan pengamanan.
+6. Tangani status: `401` (hapus token, ke login), `403` (pesan akses), `404` (tidak ditemukan), `409` (kategori dipakai), `422` (error per field), `429` (rate limit), `5xx`/offline (state gagal + retry).
+7. Gunakan `textContent`/`createElement` untuk data API; jangan `innerHTML`.
+8. Semua pesan UI berbahasa Indonesia.
+9. Halaman harus tetap punya state loading, kosong, dan gagal.
+10. Jangan mengubah perilaku API tanpa memperbarui test.
 
 ## Konvensi kode
 
-- Validasi selalu di `FormRequest`, bukan di controller.
-- Logika bisnis di `app/Services`, controller tetap tipis.
-- Gunakan `textContent`/`document.createElement` untuk data dari API; jangan `innerHTML`.
-- Pertahankan gaya CSS/Blade yang sudah ada (Bootstrap + `public/css/katalog.css`).
-- Pesan UI berbahasa Indonesia.
-- Jangan mengubah perilaku API tanpa memperbarui test.
-- Format dengan Pint: `vendor/bin/pint`.
+- Validasi di `FormRequest`, logika bisnis di `app/Services`, controller tipis.
+- Pertahankan gaya Bootstrap + `public/css/katalog.css`.
+- Format PHP dengan `vendor/bin/pint`.
+- JavaScript ditulis sebagai IIFE, tanpa framework dan tanpa dependensi baru.
+- Gunakan `KatalogApi.formatDate()` untuk tanggal.
 
 ## Pengujian
 
@@ -87,35 +117,43 @@ php artisan test
 vendor/bin/pint --test
 ```
 
-Baseline branch ini: **23 test / 126 assertion lulus**.
+Baseline branch ini: **20 test lulus**.
 
-Skenario wajib yang harus tetap lulus:
+Cakupan:
 
-- Viewer tidak bisa mengubah data lewat backend.
-- Kode peralatan duplikat ditolak.
-- Update peralatan tanpa mengganti kode berhasil.
+- API tetap diuji penuh (CRUD, 401, 403, 409, 422, duplikat, update kode sama, login API).
+- Halaman web diuji sebagai shell: 200, berisi container data, dan **tidak** merender data server-side.
 
-Uji manual halaman daftar: login, buka Network tab, pastikan ada request `GET /api/equipments` dan tabel terisi.
+Uji manual branch ini:
+
+1. Login admin lewat halaman login.
+2. Pastikan Network tab berisi `/api/login`, `/api/user`, `/api/categories`, `/api/equipments`.
+3. Tambah, ubah tanpa ganti kode, dan hapus peralatan.
+4. Tambah, ubah, dan hapus kategori.
+5. Login viewer: tidak ada tombol tulis; buka `/equipments/create` langsung -> pesan akses ditolak.
+6. Logout -> kembali ke login dan token terhapus.
 
 ## Larangan
 
 - Jangan commit `.env`, token, atau kredensial.
-- Jangan melemahkan middleware `admin` atau membuat tombol tersembunyi sebagai satu-satunya proteksi.
 - Jangan menambah dependensi baru tanpa persetujuan.
-- Jangan mengerjakan ulang arsitektur branch ini menjadi full-API; itu scope branch lain.
+- Jangan mengembalikan arsitektur branch ini ke form web/session; itu scope branch `feat/api-single-endpoint`.
 
 ## File penting
 
 ```text
+AGENTS.md
 routes/web.php
 routes/api.php
-app/Http/Controllers/Web/EquipmentController.php
-app/Http/Controllers/Api/EquipmentController.php
-app/Http/Middleware/EnsureUserIsAdmin.php
-resources/views/equipments/index.blade.php
+public/js/api.js
+public/js/auth.js
 public/js/equipment-list.js
-tests/Feature/EquipmentWebTest.php
+public/js/equipment-form.js
+public/js/equipment-show.js
+public/js/category-list.js
+public/js/category-form.js
+resources/views/layouts/app.blade.php
 tests/Feature/EquipmentApiTest.php
-TASKS.md
-PLAN.md
+tests/Feature/EquipmentWebTest.php
+tests/Feature/CategoryTest.php
 ```

@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Masuk &mdash; Katalog Kantor</title>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
@@ -14,54 +15,43 @@
         <div class="auth-brand">Katalog Kantor</div>
         <p class="auth-sub">Masuk untuk melihat data peralatan kantor.</p>
 
-        @if (session('status'))
-            <div class="alert alert-info mb-3" role="status">
-                <span>{{ session('status') }}</span>
-            </div>
-        @endif
+        <div class="alert alert-danger mb-3" role="alert" data-login-error hidden></div>
 
-        @if ($errors->any())
-            <div class="alert alert-danger mb-3" role="alert">
-                <span>{{ $errors->first() }}</span>
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('login.attempt') }}">
-            @csrf
-
+        <form data-login-form>
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
                 <input
                     type="email"
                     id="email"
                     name="email"
-                    value="{{ old('email') }}"
-                    class="form-control @error('email') is-invalid @enderror"
+                    class="form-control"
                     placeholder="nama@kantor.com"
                     required
                     autofocus
                 >
             </div>
 
-            <div class="mb-3">
+            <div class="mb-4">
                 <label for="password" class="form-label">Kata sandi</label>
                 <input
                     type="password"
                     id="password"
                     name="password"
-                    class="form-control @error('password') is-invalid @enderror"
+                    class="form-control"
                     required
                 >
             </div>
 
-            <div class="form-check mb-4">
-                <input type="checkbox" id="remember" name="remember" value="1" class="form-check-input" @checked(old('remember'))>
-                <label for="remember" class="form-check-label small">Ingat saya</label>
-            </div>
-
             <button type="submit" class="btn btn-primary w-100">Masuk</button>
         </form>
+
+        <p class="form-text mt-4 mb-0">
+            Akun demo: <code>admin@kantor.com</code> atau <code>viewer@kantor.com</code>, kata sandi <code>password</code>.
+        </p>
     </main>
 </div>
+
+<script src="{{ asset('js/api.js') }}"></script>
+<script src="{{ asset('js/auth.js') }}"></script>
 </body>
 </html>

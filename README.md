@@ -2,25 +2,27 @@
 
 Aplikasi sederhana untuk mendata peralatan kantor. Ada dua cara pakai: lewat halaman web (Blade + Bootstrap) dan lewat API JSON (Laravel Sanctum). Masing-masing punya dua peran, **admin** yang bisa menambah/mengubah/menghapus data, dan **viewer** yang hanya bisa melihat.
 
+> **Branch `feat/api-full-consumption`:** frontend mengonsumsi seluruh 12 endpoint API dengan bearer token (`sessionStorage`). Halaman Blade hanya shell; CRUD dilakukan JavaScript lewat API. Arsitektur session + form web ada di branch `feat/api-single-endpoint`.
+
 Stack yang dipakai: Laravel 13, PHP 8.3+, SQLite/MySQL, Bootstrap (file-nya sudah ada di `public/vendor`, jadi tidak perlu npm).
 
 ## Isi aplikasi
 
-- Login web dengan session, login API dengan bearer token.
+- Login lewat `POST /api/login`; bearer token disimpan di `sessionStorage`; logout lewat `POST /api/logout`.
 - CRUD kategori dan peralatan. Peralatan memakai soft delete, jadi data yang dihapus masih tersimpan di database.
 - Kode peralatan unik secara global, termasuk terhadap data yang sudah di-soft-delete. Unique index di database ikut menjaga keunikan ini.
 - Kategori yang masih dipakai peralatan tidak bisa dihapus.
-- Halaman daftar peralatan mengambil data lewat request HTTP (`fetch`) ke endpoint `GET /api/equipments`, lengkap dengan state loading, kosong, gagal, dan tombol coba lagi.
+- Seluruh halaman mengambil data lewat request HTTP ke API: daftar, detail, tambah, ubah, dan hapus peralatan maupun kategori, lengkap dengan state loading, kosong, gagal, dan tombol coba lagi.
 - Pencarian peralatan berdasarkan kode/nama, plus filter kategori dan status (`aktif` / `nonaktif`).
 - Ringkasan jumlah peralatan dan kategori di halaman daftar peralatan.
 - Halaman error 403 dan 404 dengan tampilan yang sama seperti halaman lain.
 - Pesan validasi berbahasa Indonesia (`lang/id`).
-- 23 feature test untuk alur web dan API.
+- 20 feature test untuk API dan shell halaman web.
 
 ## Keputusan desain
 
 - **Kode peralatan unik global.** Kode yang pernah dipakai, termasuk oleh data yang sudah di-soft-delete, tidak bisa dipakai ulang. Unique index database dan validasi FormRequest sama-sama menjaga ini. Saat mengubah data, aturan `ignore` membuat kode milik peralatan itu sendiri tidak dianggap duplikat.
-- **Halaman daftar API-driven.** Blade hanya mengirim kerangka halaman dan URL API; JavaScript (`public/js/equipment-list.js`) mengambil data dari `GET /api/equipments`. Session web dipakai lewat Sanctum (`statefulApi()`), sementara konsumen eksternal tetap bisa memakai bearer token.
+- **Full API-driven frontend.** Blade hanya mengirim shell halaman. `public/js/api.js` menangani bearer token, status 401, error, data user, dan flash message. Tidak ada route web untuk menulis data. API sengaja stateless (`statefulApi()` tidak dipakai) agar session web tidak menimpa bearer token.
 - **Pembatasan akses di backend.** Viewer tidak hanya kehilangan tombol: route tulis dilindungi middleware `admin` di web dan API.
 - **Soft delete dipertahankan** untuk jejak audit, tetapi tidak lagi membuka celah pemakaian ulang kode.
 
@@ -173,8 +175,8 @@ php artisan serve
 
 Buka `http://localhost:8000`. Belum login akan diarahkan ke halaman login. Setelah masuk:
 
-- Admin bisa menambah, mengubah, dan menghapus kategori/peralatan.
-- Viewer hanya bisa membuka daftar dan detail. Tombol tambah/edit tidak muncul, dan kalau memaksa akses lewat URL akan mendapat 403.
+- Admin bisa menambah, mengubah, dan menghapus kategori/peralatan lewat UI yang memanggil API.
+- Viewer hanya bisa melihat. Tombol tulis tidak muncul; jika memaksa membuka halaman form, UI menampilkan pesan akses ditolak, dan API tetap membalas 403.
 
 Kalau ingin diakses dari perangkat lain di jaringan yang sama:
 
@@ -348,7 +350,7 @@ Atau lewat script Composer (menjalankan `config:clear` dulu):
 composer test
 ```
 
-Saat README ini ditulis, seluruh 23 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
+Saat README ini ditulis, seluruh 20 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
 
 Menjalankan file atau test tertentu:
 
@@ -360,31 +362,31 @@ php artisan test --filter=test_viewer_cannot_manage_categories
 
 Daftar test-nya ada di `tests/Feature`:
 
-- `EquipmentApiTest` - autentikasi token, CRUD API, kode duplikat (termasuk data terhapus), field wajib, struktur respons, dan pembatasan viewer.
-- `CategoryTest` - CRUD kategori lewat web/API, validasi nama unik, dan kategori yang masih dipakai.
-- `EquipmentWebTest` - login/logout, redirect tamu, CRUD admin, filter lewat API, soft delete, duplikat via form, dan akses viewer.
+- `EquipmentApiTest` - login API, autentikasi token, CRUD API, kode duplikat (termasuk data terhapus), field wajib, struktur respons, dan pembatasan viewer.
+- `CategoryTest` - CRUD kategori lewat API, validasi nama unik, kategori yang masih dipakai, dan pembatasan viewer.
+- `EquipmentWebTest` - shell halaman: form login API, daftar peralatan, form tambah, detail, dan edit tanpa data server-side.
 
 Tiga skenario wajib dari take-home test dipetakan eksplisit:
 
 | Skenario | Test |
 |---|---|
-| Viewer tidak bisa mengubah data lewat backend | `EquipmentApiTest::test_viewer_cannot_create_update_or_delete_equipment`, `EquipmentWebTest::test_viewer_can_read_catalog_and_categories_but_gets_403_on_write_routes` |
-| Penambahan dengan kode duplikat ditolak | `EquipmentApiTest::test_duplicate_code_is_rejected`, `EquipmentWebTest::test_duplicate_code_is_rejected_via_web_form` |
-| Perubahan data tanpa mengganti kode berhasil | `EquipmentApiTest::test_admin_can_create_and_update_equipment_with_same_code`, `EquipmentWebTest::test_admin_can_crud_and_filter_equipments_via_web` |
+| Viewer tidak bisa mengubah data lewat backend | `EquipmentApiTest::test_viewer_cannot_create_update_or_delete_equipment`, `CategoryTest::test_viewer_cannot_manage_categories_via_api` |
+| Penambahan dengan kode duplikat ditolak | `EquipmentApiTest::test_duplicate_code_is_rejected`, `CategoryTest::test_category_name_must_be_unique_via_api` |
+| Perubahan data tanpa mengganti kode berhasil | `EquipmentApiTest::test_admin_can_create_and_update_equipment_with_same_code` |
 
 ## Traceability requirement
 
 | Requirement | Implementasi | Bukti |
 |---|---|---|
-| Login dua peran | `routes/web.php`, `Api/AuthController`, `DatabaseSeeder` | `EquipmentWebTest` login/logout, `EquipmentApiTest` token |
-| Admin CRUD peralatan | `Web/EquipmentController`, `Api/EquipmentController`, `equipments/*` | Test CRUD web dan API |
+| Login dua peran | `routes/api.php`, `Api/AuthController`, `public/js/auth.js`, `DatabaseSeeder` | `EquipmentApiTest` login/logout |
+| Admin CRUD peralatan | `Api/EquipmentController`, `equipment-form.js`, `equipment-list.js`, `equipment-show.js` | Test CRUD API |
 | Viewer read-only, dibatasi backend | `EnsureUserIsAdmin`, grup route `admin` | Test 403 create/update/delete |
 | Field kode, nama, kategori, status | `create_equipment_table`, `Equipment`, `_form.blade.php` | Migration + form |
 | Kode wajib dan unik | `Store/UpdateEquipmentRequest`, unique index | Test duplikat dan field wajib |
 | Kategori via seeder | `DatabaseSeeder` | `php artisan migrate --seed` |
-| Endpoint API JSON terautentikasi | `routes/api.php`, `Api/EquipmentController@index` | Test 200 dan 401 |
-| Halaman daftar memakai API | `equipments/index.blade.php`, `public/js/equipment-list.js` | Network tab `GET /api/equipments` |
-| State loading/empty/error | Blade + `equipment-list.js` | Uji manual/browser |
+| Endpoint API JSON terautentikasi | `routes/api.php`, `Api/EquipmentController`, `Api/CategoryController` | Test 200, 401, 403 |
+| Seluruh UI memakai API | `public/js/api.js` + halaman JS | Network tab 12 endpoint |
+| State loading/empty/error | Blade + halaman JS | Uji manual/browser |
 | Konfirmasi hapus | `layouts/app.blade.php`, `public/js/katalog.js` | Modal `#confirmDialog` |
 
 ## Struktur folder yang penting
@@ -403,7 +405,7 @@ routes/api.php            route API
 database/migrations/      skema tabel
 database/seeders/         akun uji dan kategori awal
 lang/id/                  pesan validasi dan autentikasi bahasa Indonesia
-public/js/                katalog.js (modal konfirmasi), equipment-list.js (fetch daftar)
+public/js/                api.js, auth.js, equipment-*.js, category-*.js, katalog.js
 public/vendor/            Bootstrap, Bootstrap Icons, jQuery (lokal, tanpa CDN)
 docs/api/                 koleksi Postman
 docs/qa/                  bukti uji manual dan responsif
@@ -413,7 +415,8 @@ tests/Feature/            feature test
 
 ## Kalau ada masalah
 
-- **Login web gagal dengan 419** - session/CSRF bermasalah. Coba `php artisan config:clear`, hapus cookie lama, lalu ulangi login.
+- **Login gagal 429** - rate limit 5 percobaan per menit. Tunggu satu menit lalu coba lagi.
+- **Halaman langsung kembali ke login** - token di `sessionStorage` hilang (tab baru/private mode). Login ulang; token tidak dibagikan antar tab.
 - **SQLite: "Database file does not exist"** - file `database/database.sqlite` belum dibuat. Ulangi langkah pembuatan file di atas.
 - **API selalu 401** - cek header `Authorization: Bearer <token>`. Token baru didapat dari `POST /api/login`; token lama tetap berlaku sampai di-logout, jadi jangan heran kalau tabel `personal_access_tokens` berisi beberapa baris.
 - **Perubahan `.env` tidak terasa** - jalankan `php artisan config:clear` dan hentikan lalu jalankan ulang `php artisan serve`.
