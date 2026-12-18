@@ -1,5 +1,7 @@
 # Skrip Video Demo (2-3 menit)
 
+> **Status 18 Des 2026:** persiapan selesai. Rekaman layar dan narasi belum dilakukan (butuh manusia).
+
 Dipersiapkan untuk T18. Bagian rekaman layar dan narasi tetap dilakukan manusia.
 
 ## Persiapan sebelum rekaman

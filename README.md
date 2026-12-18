@@ -192,18 +192,22 @@ Screenshot desktop dan ponsel disimpan di `docs/qa/screenshots/` (diisi dari has
 |---|---|
 | Daftar peralatan - desktop, admin | `docs/qa/screenshots/desktop-admin.png` |
 | Daftar peralatan - desktop, viewer | `docs/qa/screenshots/desktop-viewer.png` |
-| Daftar peralatan - ponsel | `docs/qa/screenshots/mobile-list.png` |
-| Form tambah/ubah - ponsel | `docs/qa/screenshots/mobile-form.png` |
-| Modal konfirmasi hapus | `docs/qa/screenshots/mobile-confirm.png` |
+| Daftar peralatan - ponsel (simulasi media query) | `docs/qa/screenshots/mobile-preview.png` |
+| State data kosong / filter tanpa hasil | `docs/qa/screenshots/empty-state.png` |
 | State gagal memuat data | `docs/qa/screenshots/error-state.png` |
+| Halaman 403 untuk viewer | `docs/qa/screenshots/forbidden-403.png` |
+
+Catatan: tampilan ponsel diverifikasi dengan menerapkan aturan media query mobile dan membatasi lebar konten; emulasi device mode yang sebenarnya masih perlu dicek manusia (`docs/qa/responsive.md`).
 
 ## Dokumen tambahan
 
 - `docs/api/katalog.postman_collection.json` - koleksi Postman (login, 401, CRUD, duplikat, viewer 403).
+- `docs/qa/` - skrip uji HTTP, output mentah, catatan responsif, dan screenshot.
 - `docs/demo-script.md` - skrip dan storyboard video demo.
 - `docs/deploy.md` - checklist deploy dan akun demo.
 - `TASKS.md` - status pekerjaan dan pembagian tugas AI/manusia.
-- `PLAN.md` - rencana lengkap dan analisis gap.
+- `PLAN.md` - rencana lengkap, analisis gap, dan status akhir.
+- `AI_USAGE.md` - catatan penggunaan AI dan verifikasinya.
 
 ## Mencoba API
 

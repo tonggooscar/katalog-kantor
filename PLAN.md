@@ -2,11 +2,12 @@
 
 > Dokumen ini adalah satu-satunya plan kerja untuk menyelesaikan, menguji, dan memoles aplikasi katalog peralatan kantor.
 >
-> - **Status audit:** 18 Desember 2026
+> - **Status audit awal:** 18 Desember 2026
+> - **Status terbaru:** 18 Desember 2026 - seluruh P0/P1 selesai; lihat §15
 > - **Repo:** `C:\wamp64\www\katalog-kantor`
 > - **Stack:** Laravel 13, PHP 8.3, Laravel Sanctum, SQLite/MySQL, Blade + Bootstrap lokal
-> - **Bukti otomatis saat audit:** `php artisan test` → **17 test lulus, 89 assertion**
-> - **Temuan utama:** hampir semua fitur inti sudah ada, tetapi **halaman daftar belum mengambil data lewat HTTP ke REST API** (masih server-side render). Ini satu-satunya gap fungsional yang wajib dibereskan.
+> - **Bukti otomatis terbaru:** `php artisan test` → **21 test lulus, 117 assertion**; `vendor/bin/pint --test` lulus
+> - **Temuan utama:** halaman daftar belum mengambil data lewat HTTP ke REST API. **Sudah diperbaiki** pada 18 Desember 2026 (§6.1, T01-T04 di `TASKS.md`).
 
 ---
 
@@ -73,61 +74,61 @@ Legenda:
 | 3 | Viewer hanya dapat melihat | ✅ | UI menyembunyikan tombol; route tulis dilindungi middleware `admin`. |
 | 4 | Pembatasan akses di backend, bukan hanya sembunyikan tombol | ✅ | `EnsureUserIsAdmin` + test 403 untuk create/update/delete. |
 | 5 | Field kode, nama, kategori, status aktif/nonaktif | ✅ | Migration, model, form, API. |
-| 6 | Kode unik dan ditolak jika sudah dipakai | ⚠️ | Validasi aplikasi menolak duplikat data aktif; **unique index database sudah di-drop** oleh migration `2026_12_18_030922`; kode milik data soft-deleted boleh dipakai lagi. Perlu keputusan, lihat §6.3. |
+| 6 | Kode unik dan ditolak jika sudah dipakai | ✅ | Opsi B dipilih: soft delete dipertahankan, kode unik global. Unique index dipulihkan lewat migration `2026_12_18_120000_restore_unique_code_on_equipment_table`; validasi tidak lagi memakai `whereNull('deleted_at')`. |
 | 7 | Kode, nama, kategori wajib diisi | ✅ | `required` di FormRequest. Status juga diwajibkan; bisa dibuat default `aktif` agar lebih ramah API. |
 | 8 | Kategori disiapkan lewat seeder | ✅ | `DatabaseSeeder` membuat 4 kategori. |
 | 9 | Halaman daftar peralatan | ✅ | `resources/views/equipments/index.blade.php`. |
 | 10 | Form tambah dan ubah | ✅ | `create.blade.php`, `edit.blade.php`, `_form.blade.php`; old input + error per field. |
-| 11 | Tidak perlu halaman detail terpisah | ⚠️ | Halaman `show` ada sebagai ekstra. Tidak melanggar, tetapi menambah scope; boleh dipertahankan atau dihapus. |
+| 11 | Tidak perlu halaman detail terpisah | ✅ | Halaman `show` dipertahankan sebagai ekstra; tidak melanggar requirement dan tetap stabil. |
 | 12 | Endpoint REST API daftar peralatan (JSON) | ✅ | `GET /api/equipments`; test 200 untuk user terautentikasi. |
 | 13 | API hanya untuk pengguna terautentikasi | ✅ | `auth:sanctum`; test guest 401. |
 | 14 | Request tanpa autentikasi ditolak dengan HTTP sesuai | ✅ | 401 JSON; test `test_unauthenticated_user_gets_401`. |
-| 15 | **Halaman daftar mengambil data via HTTP ke endpoint API** | ❌ | **Gap utama.** Saat ini data di-render server-side dari `EquipmentService::paginate()`, bukan `fetch` ke `/api/equipments`. |
+| 15 | **Halaman daftar mengambil data via HTTP ke endpoint API** | ✅ | Selesai: `index.blade.php` hanya kerangka, `public/js/equipment-list.js` memanggil `GET /api/equipments`; diverifikasi di browser (fetch 200, tanpa error console). |
 | 16 | Validasi input di backend | ✅ | FormRequest untuk store/update; API mengembalikan 422. |
-| 17 | Pesan validasi ditampilkan | ⚠️ | Error per field sudah tampil, tetapi `APP_LOCALE=en` dan tidak ada `lang/id`, sehingga pesan default masih bahasa Inggris. |
+| 17 | Pesan validasi ditampilkan | ✅ | `lang/id/validation.php` + `APP_LOCALE=id`; pesan Indonesia tampil di form dan API. |
 | 18 | Hasil proses (sukses/gagal) ditampilkan | ✅ | Flash `success`/`error`/`status` + alert auto-hide. |
-| 19 | State data kosong | ✅ | Ada empty state di index; setelah refactor API, state ini harus dipindahkan/dihubungkan ke hasil fetch. |
-| 20 | State gagal memuat data | ❌ | Belum ada, karena daftar belum memakai fetch. Wajib dibuat bersama P0-1. |
+| 19 | State data kosong | ✅ | Empty state dirender JS; diuji dengan filter tanpa hasil (`empty-state.png`). |
+| 20 | State gagal memuat data | ✅ | Error state + pesan koneksi + tombol retry; diuji dengan fetch gagal (`error-state.png`). |
 | 21 | Konfirmasi sebelum menghapus | ✅ | Modal Bootstrap `#confirmDialog`; dipakai ulang oleh tombol hapus. |
-| 22 | Tampilan menarik, rapi, responsif | ⚠️ | CSS sudah rapi, ada breakpoint 576px dan `.table-responsive`; **belum ada bukti pengecekan di desktop/ponsel**. |
+| 22 | Tampilan menarik, rapi, responsif | ⚠️ | Desktop terverifikasi visual; kartu mobile diverifikasi via simulasi media query. Spot-check device mode oleh manusia masih disarankan (`docs/qa/responsive.md`). |
 | 23 | Mudah digunakan | ✅ | Navigasi jelas, form label, error inline, modal konfirmasi. |
-| 24 | Scope tambahan tidak mengganggu | ⚠️ | Pencarian/filter dan CRUD kategori adalah ekstra yang tidak diminta; pastikan tetap stabil atau sederhanakan. |
+| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 21 test lulus. |
 
 ### 4.2 Pengujian & QA
 
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | Tiga test otomatis wajib tersedia | ✅ | Viewer tidak bisa mengubah, kode duplikat ditolak, update tanpa ganti kode berhasil. |
-| 2 | Seluruh test lulus | ✅ | 17 test, 89 assertion. |
+| 2 | Seluruh test lulus | ✅ | 21 test, 117 assertion. |
 | 3 | Test viewer ditolak di backend | ✅ | API: create/update/delete 403; Web: create/edit/update/delete 403. |
 | 4 | Test kode duplikat ditolak | ✅ | API create 422 + `assertJsonValidationErrors(['code'])`. |
 | 5 | Test update tanpa mengganti kode berhasil | ✅ | API dan web. |
 | 6 | Test guest API 401 | ✅ | Sudah ada. |
-| 7 | Test validasi field wajib | ⚠️ | Belum ada test khusus untuk kode/nama/kategori kosong. |
-| 8 | Test update ke kode milik peralatan lain ditolak | ⚠️ | Belum ada; penting untuk membuktikan `ignore()` tidak membuka celah. |
-| 9 | Uji CRUD manual seluruh fungsi | ❌ | Belum ada bukti/screenshot. |
-| 10 | Cek tampilan desktop | ❌ | Belum ada bukti. |
-| 11 | Cek tampilan ponsel | ❌ | Belum ada bukti. |
-| 12 | Cek state loading/error/empty secara manual | ❌ | Belum bisa dilakukan sebelum P0-1 selesai. |
-| 13 | Cek aksesibilitas dasar (keyboard, focus, label) | ⚠️ | Belum diverifikasi. |
+| 7 | Test validasi field wajib | ✅ | `EquipmentApiTest::test_required_fields_are_validated`. |
+| 8 | Test update ke kode milik peralatan lain ditolak | ✅ | `EquipmentApiTest::test_update_to_code_owned_by_another_equipment_is_rejected`. |
+| 9 | Uji CRUD manual seluruh fungsi | ✅ | `docs/qa/manual-crud.md`: 28 pemeriksaan HTTP lulus. |
+| 10 | Cek tampilan desktop | ✅ | Screenshot di `docs/qa/screenshots/` (`desktop-admin.png`, `desktop-viewer.png`). |
+| 11 | Cek tampilan ponsel | ⚠️ | Kartu mobile diverifikasi via simulasi media query (`mobile-preview.png`); device mode asli belum diuji agent. |
+| 12 | Cek state loading/error/empty secara manual | ✅ | Empty dan error diuji di browser; loading teramati saat fetch berjalan. |
+| 13 | Cek aksesibilitas dasar (keyboard, focus, label) | ⚠️ | `aria-live`, label, dan modal keyboard sudah ada; audit formal belum dilakukan. |
 
 ### 4.3 Kualitas & Presentasi
 
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | README lengkap | ✅ | Instalasi, akun uji, API, test, troubleshooting. |
-| 2 | Perubahan sudah di-commit | ❌ | `git status` menunjukkan 5 file modified + 1 migration untracked. |
-| 3 | Format kode konsisten | ❌ | `vendor/bin/pint --test` gagal di 8 file. |
-| 4 | CI berjalan | ❌ | Belum ada `.github/workflows`; commit `810506a` hanya menambah Dockerfile/k8s. |
-| 5 | Live demo | ❌ | Belum ada URL demo. |
-| 6 | Screenshot desktop/ponsel | ❌ | Belum ada. |
-| 7 | Video demo singkat | ❌ | Belum ada. |
-| 8 | Seeder idempotent | ❌ | `User::create`/`Category::create` akan gagal jika seeder dijalankan dua kali. |
-| 9 | Validasi berbahasa Indonesia | ❌ | Belum ada `lang/id/validation.php`; `APP_LOCALE=en`. |
-| 10 | Hardening keamanan | ⚠️ | Password hash, CSRF, session regenerate, middleware admin sudah ada; belum ada rate limit login. |
-| 11 | Dokumentasi API (OpenAPI/Postman) | ❌ | README sudah menjelaskan endpoint, tetapi belum ada file koleksi. |
-| 12 | Traceability requirement → kode → test | ❌ | Belum ada tabel eksplisit di README. |
-| 13 | Catatan penggunaan AI | ❌ | Belum ada `AI_USAGE.md`. |
+| 2 | Perubahan sudah di-commit | ✅ | Dua commit: `7321991` (fitur) dan `2cfc2ed` (dokumentasi); working tree bersih. |
+| 3 | Format kode konsisten | ✅ | `vendor/bin/pint --test` lulus. |
+| 4 | CI berjalan | ✅ | `.github/workflows/tests.yml` (test + Pint). Belum dieksekusi di GitHub sampai di-push. |
+| 5 | Live demo | ❌ | Belum ada URL demo; panduan siap di `docs/deploy.md`. |
+| 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` (mobile berupa simulasi). |
+| 7 | Video demo singkat | ❌ | Belum ada; skrip siap di `docs/demo-script.md`. |
+| 8 | Seeder idempotent | ✅ | `firstOrCreate`; dijalankan dua kali tanpa error. |
+| 9 | Validasi berbahasa Indonesia | ✅ | `lang/id/validation.php`; `APP_LOCALE=id`. |
+| 10 | Hardening keamanan | ✅ | Throttle login web/API (5/menit) ditambahkan; expiry token tetap opsional. |
+| 11 | Dokumentasi API (OpenAPI/Postman) | ✅ | `docs/api/katalog.postman_collection.json`. |
+| 12 | Traceability requirement → kode → test | ✅ | Tabel di `README.md`. |
+| 13 | Catatan penggunaan AI | ✅ | `AI_USAGE.md` di root repo. |
 
 ---
 
@@ -146,6 +147,8 @@ Legenda:
 | **P2** | CI GitHub Actions | Menunjukkan disiplin engineering | 45 menit |
 | **P2** | Live demo + screenshot + video | Pembeda terbesar saat screening | 2–3 jam |
 | **P2** | README traceability + API collection + AI usage log | Memudahkan reviewer menilai | 1–2 jam |
+
+> **Update 18 Des 2026:** semua item P0 dan P1 selesai. Item P2 yang tersisa hanya video demo dan live demo, keduanya butuh manusia.
 
 ---
 
@@ -280,15 +283,15 @@ Desain state di halaman daftar:
 - Butuh partial unique index (SQLite/PostgreSQL) atau generated column (MySQL) agar database tetap menjaga keunikan data aktif.
 - Wajib didokumentasikan sebagai penyimpangan dari requirement; berisiko dinilai tidak sesuai.
 
-**Rekomendasi:** **Opsi A** atau **B**. Jangan biarkan kondisi sekarang (validasi aplikasi saja, tanpa unique index) karena secara teknis “kode unik” tidak dijamin database.
+**Keputusan (18 Des 2026): Opsi B** - soft delete dipertahankan untuk jejak audit, kode tetap unik global, dan unique index database dipulihkan. Validasi memakai `Rule::unique(...)->ignore(...)` tanpa filter `deleted_at`.
 
 **Acceptance criteria:**
 
-- [ ] Create dengan kode duplikat → 422 dan tidak ada baris baru.
-- [ ] Update ke kode milik peralatan lain → 422.
-- [ ] Update tanpa mengganti kode → 200/redirect sukses.
-- [ ] Database menolak duplikat (unique index aktif).
-- [ ] Test lama yang bertentangan diperbarui; seluruh test lulus.
+- [x] Create dengan kode duplikat → 422 dan tidak ada baris baru.
+- [x] Update ke kode milik peralatan lain → 422.
+- [x] Update tanpa mengganti kode → 200/redirect sukses.
+- [x] Database menolak duplikat (unique index aktif).
+- [x] Test lama yang bertentangan diperbarui; seluruh test lulus.
 
 ### 6.4 P0-4 — Uji manual CRUD & responsif
 
@@ -319,14 +322,14 @@ Agar reviewer langsung melihat ketiga skenario, pertimbangkan memecah/menamai ul
 
 ### 7.2 Test tambahan yang direkomendasikan
 
-- [ ] Field wajib kosong (kode/nama/kategori) → 422 dengan error per field.
-- [ ] Update ke kode milik peralatan lain → 422.
-- [ ] Duplikat kode lewat form web → kembali dengan error validasi dan old input.
-- [ ] Guest `GET /api/equipments` → 401 JSON.
-- [ ] Viewer `GET /api/equipments` → 200; viewer `POST/PUT/DELETE` → 403.
-- [ ] Admin `GET /api/equipments` → 200 dan struktur `data[].category` benar.
-- [ ] Setelah delete, data tidak muncul di list API (sesuai keputusan soft delete).
-- [ ] Halaman daftar memuat fetch API (bisa diuji dengan browser test/Dusk/Playwright, opsional).
+- [x] Field wajib kosong (kode/nama/kategori) → 422 dengan error per field.
+- [x] Update ke kode milik peralatan lain → 422.
+- [x] Duplikat kode lewat form web → kembali dengan error validasi dan old input.
+- [x] Guest `GET /api/equipments` → 401 JSON.
+- [x] Viewer `GET /api/equipments` → 200; viewer `POST/PUT/DELETE` → 403.
+- [x] Admin `GET /api/equipments` → 200 dan struktur `data[].category` benar.
+- [x] Setelah delete, data tidak muncul di list API (sesuai keputusan soft delete).
+- [x] Halaman daftar memuat fetch API (diverifikasi manual di browser).
 
 Perintah:
 
@@ -341,24 +344,26 @@ vendor/bin/pint --test
 
 | # | Skenario | Langkah | Ekspektasi | Status |
 |---|---|---|---|---|
-| 1 | Guest membuka web | Buka `/equipments` tanpa login | Redirect ke `/login` | [ ] |
-| 2 | Guest memanggil API | `GET /api/equipments` tanpa token | 401 JSON | [ ] |
-| 3 | Login admin | Login `admin@kantor.com` / `password` | Masuk ke daftar; nama & role tampil | [ ] |
-| 4 | Daftar admin | Buka `/equipments` | Data tampil dari API; tombol tambah/edit/hapus ada | [ ] |
-| 5 | Tambah valid | Isi kode, nama, kategori, status → simpan | Sukses, data muncul, pesan sukses | [ ] |
-| 6 | Tambah field kosong | Kosongkan kode/nama/kategori → simpan | Ditolak; pesan validasi per field; input lama tetap | [ ] |
-| 7 | Tambah kode duplikat | Pakai kode yang sudah ada → simpan | Ditolak; pesan “kode sudah dipakai” | [ ] |
-| 8 | Ubah tanpa ganti kode | Edit nama/kategori/status, kode tetap → simpan | Berhasil; tidak ada error unik | [ ] |
-| 9 | Ubah ke kode milik data lain | Ganti kode menjadi kode peralatan lain → simpan | Ditolak 422/error validasi | [ ] |
-| 10 | Hapus — batal | Klik hapus → modal → Batal | Data tetap ada | [ ] |
-| 11 | Hapus — konfirmasi | Klik hapus → modal → Hapus | Data hilang dari daftar; pesan sukses | [ ] |
-| 12 | Viewer daftar | Login viewer | Data terlihat; tidak ada tombol tambah/edit/hapus | [ ] |
-| 13 | Viewer paksa URL | Buka `/equipments/create` dan `/equipments/{id}/edit` | 403 | [ ] |
-| 14 | Viewer paksa backend | POST/PUT/DELETE ke route web/API | 403; data tidak berubah | [ ] |
-| 15 | Empty state | Kosongkan data (DB fresh) lalu buka daftar | Pesan “Belum ada peralatan” + CTA sesuai role | [ ] |
-| 16 | Load failure | Matikan server atau DevTools offline, buka/retry daftar | State gagal + tombol coba lagi | [ ] |
-| 17 | Sesi habis | Hapus cookie/expire session lalu buka daftar | Diarahkan ke login, bukan data kosong | [ ] |
-| 18 | Logout | Klik keluar | Kembali ke login; route terproteksi tidak bisa diakses | [ ] |
+| 1 | Guest membuka web | Buka `/equipments` tanpa login | Redirect ke `/login` | [x] QA |
+| 2 | Guest memanggil API | `GET /api/equipments` tanpa token | 401 JSON | [x] QA |
+| 3 | Login admin | Login `admin@kantor.com` / `password` | Masuk ke daftar; nama & role tampil | [x] QA |
+| 4 | Daftar admin | Buka `/equipments` | Data tampil dari API; tombol tambah/edit/hapus ada | [x] QA + browser |
+| 5 | Tambah valid | Isi kode, nama, kategori, status → simpan | Sukses, data muncul, pesan sukses | [x] QA |
+| 6 | Tambah field kosong | Kosongkan kode/nama/kategori → simpan | Ditolak; pesan validasi per field; input lama tetap | [x] test API; form web belum diuji langsung |
+| 7 | Tambah kode duplikat | Pakai kode yang sudah ada → simpan | Ditolak; pesan “kode sudah dipakai” | [x] QA + test |
+| 8 | Ubah tanpa ganti kode | Edit nama/kategori/status, kode tetap → simpan | Berhasil; tidak ada error unik | [x] QA |
+| 9 | Ubah ke kode milik data lain | Ganti kode menjadi kode peralatan lain → simpan | Ditolak 422/error validasi | [x] test |
+| 10 | Hapus — batal | Klik hapus → modal → Batal | Data tetap ada | [ ] modal belum diuji ulang |
+| 11 | Hapus — konfirmasi | Klik hapus → modal → Hapus | Data hilang dari daftar; pesan sukses | [x] QA lewat HTTP; modal belum diuji ulang |
+| 12 | Viewer daftar | Login viewer | Data terlihat; tidak ada tombol tambah/edit/hapus | [x] QA + browser |
+| 13 | Viewer paksa URL | Buka `/equipments/create` dan `/equipments/{id}/edit` | 403 | [x] QA + browser |
+| 14 | Viewer paksa backend | POST/PUT/DELETE ke route web/API | 403; data tidak berubah | [x] QA |
+| 15 | Empty state | Kosongkan data (DB fresh) lalu buka daftar | Pesan “Belum ada peralatan” + CTA sesuai role | [x] browser (filter tanpa hasil) |
+| 16 | Load failure | Matikan server atau DevTools offline, buka/retry daftar | State gagal + tombol coba lagi | [x] browser (fetch gagal disimulasikan) |
+| 17 | Sesi habis | Hapus cookie/expire session lalu buka daftar | Diarahkan ke login, bukan data kosong | [ ] belum diuji |
+| 18 | Logout | Klik keluar | Kembali ke login; route terproteksi tidak bisa diakses | [x] QA |
+
+> Status diisi berdasarkan bukti: `QA` = `docs/qa/manual-crud.ps1`, `test` = feature test, `browser` = uji browser dengan screenshot. Baris tanpa tanda centang belum diuji langsung dan tetap menjadi sisa pekerjaan verifikasi.
 
 ### 7.4 Checklist Responsif & UX
 
@@ -464,21 +469,21 @@ Total realistis: **12–15 jam kerja**. Jika waktu <8 jam, kerjakan P0 saja dan 
 
 ## 10. Definition of Done
 
-- [ ] Halaman daftar benar-benar fetch `GET /api/equipments`; tidak ada baris server-rendered.
-- [ ] Session auth untuk fetch bekerja (tidak 401 setelah login).
-- [ ] Loading, empty, error, retry, dan 401 state berfungsi.
-- [ ] Kode unik dijamin validasi **dan** database; update tanpa ganti kode berhasil.
-- [ ] Viewer mendapat 403 di backend untuk semua aksi tulis (web + API).
-- [ ] Tiga test wajib lulus; test tambahan penting lulus.
-- [ ] CRUD manual lengkap diuji; bukti screenshot/terminal tersimpan.
-- [ ] Tampilan desktop & ponsel diperiksa; tidak ada overflow/error console.
-- [ ] Konfirmasi hapus berfungsi (batal & konfirmasi).
-- [ ] Pesan validasi/sukses/gagal/empty tampil jelas.
-- [ ] `vendor/bin/pint --test` lulus.
-- [ ] `git status` bersih; commit history rapi.
-- [ ] README diperbarui (cara jalan, akun, API, test, screenshot, traceability).
+- [x] Halaman daftar benar-benar fetch `GET /api/equipments`; tidak ada baris server-rendered.
+- [x] Session auth untuk fetch bekerja (tidak 401 setelah login).
+- [x] Loading, empty, error, retry, dan 401 state berfungsi (401 diuji dengan respons palsu di browser).
+- [x] Kode unik dijamin validasi **dan** database; update tanpa ganti kode berhasil.
+- [x] Viewer mendapat 403 di backend untuk semua aksi tulis (web + API).
+- [x] Tiga test wajib lulus; test tambahan penting lulus.
+- [x] CRUD manual lengkap diuji; bukti screenshot/terminal tersimpan.
+- [x] Tampilan desktop diperiksa; ponsel disimulasikan (spot-check device mode disarankan).
+- [ ] Konfirmasi hapus: modal belum diuji ulang di sesi ini (alur hapus lewat HTTP lulus QA).
+- [x] Pesan validasi/sukses/gagal/empty tampil jelas.
+- [x] `vendor/bin/pint --test` lulus.
+- [x] `git status` bersih; commit history rapi.
+- [x] README diperbarui (cara jalan, akun, API, test, screenshot, traceability).
 - [ ] Live demo (jika ada) memakai build terbaru dan akun demo.
-- [ ] `AI_USAGE.md` diisi jujur.
+- [x] `AI_USAGE.md` diisi jujur.
 
 ---
 
@@ -514,27 +519,53 @@ Cantumkan juga batasan: free tier, model yang dipakai, dan bagian mana yang dire
 
 ## 12. Keputusan yang Perlu Diambil
 
-1. **Kode unik:** pilih Opsi A/B (global unik) atau C (reuse kode data terhapus). Rekomendasi: A/B.
-2. **Soft delete:** dipertahankan atau dihapus? Jika dipertahankan, pastikan kode tetap unik global.
-3. **Fitur ekstra:** pertahankan CRUD kategori, detail, dan filter, atau sederhanakan? Rekomendasi: pertahankan jika sudah stabil, tetapi jangan menambah fitur baru.
-4. **Target demo:** Railway, Render, Fly, atau server sendiri? Rekomendasi: Railway/Render dengan MySQL/PostgreSQL.
-5. **Batas waktu:** jika <8 jam, fokus P0 + tiga test + bukti manual; P2 ditunda.
+1. **Kode unik:** diputuskan **Opsi B** - kode unik global, unique index database dipulihkan, soft delete dipertahankan.
+2. **Soft delete:** dipertahankan untuk jejak audit; kode tidak bisa dipakai ulang.
+3. **Fitur ekstra:** CRUD kategori, halaman detail, dan filter dipertahankan karena stabil dan sudah dites.
+4. **Target demo:** belum diputuskan; panduan tersedia di `docs/deploy.md` (Railway/Render/Fly/VPS/k8s).
+5. **Batas waktu:** P0 dan P1 selesai. P2 yang tersisa hanya video demo dan live demo (butuh manusia).
 
 ---
 
-## 13. Catatan Audit Teknis
+## 13. Catatan Teknis Terbaru
 
-- `php artisan test` lulus 17 test / 89 assertion pada 18 Des 2026.
-- `vendor/bin/pint --test` gagal pada 8 file: `Api/EquipmentController.php`, `StoreEquipmentRequest.php`, `UpdateEquipmentRequest.php`, `AppServiceProvider.php`, `bootstrap/app.php`, `DatabaseSeeder.php`, `EquipmentApiTest.php`, `EquipmentWebTest.php`.
-- `git status`: 5 file modified (`README.md`, dua FormRequest, dua test) + 1 migration untracked (`drop_unique_code...`). Commit sebelum submit.
-- Tidak ada folder `.github/workflows`; CI belum benar-benar ada.
-- `.env` lokal memakai MySQL (`katalog_kantor`) dengan kredensial lokal; README menyarankan SQLite. Pastikan environment demo konsisten dan `.env` tidak ter-commit.
-- `APP_NAME=Laravel`, `APP_LOCALE=en`, tidak ada `lang/id`; pesan validasi default berbahasa Inggris.
-- Seeder memakai `create()` sehingga tidak idempotent.
-- Grup middleware API belum memakai `statefulApi()`; ini blocker halus untuk fetch session dari Blade.
+- `php artisan test`: **21 test / 117 assertion lulus**.
+- `vendor/bin/pint --test`: lulus.
+- `git status`: bersih. Commit: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
+- CI: `.github/workflows/tests.yml` tersedia, belum dieksekusi di GitHub.
+- `.env` lokal memakai MySQL dan `APP_LOCALE=id`; `.env` tidak di-commit.
+- Seeder idempotent (`firstOrCreate`).
+- API memakai `statefulApi()`; fetch dari halaman Blade memakai session (terverifikasi di browser).
+- Unique index `equipment.code` aktif; soft delete dipertahankan.
+- Login dibatasi 5 percobaan per menit.
+- Sisa verifikasi: video demo, live demo, spot-check mobile di device mode, uji modal konfirmasi hapus, dan uji sesi habis.
 
 ---
 
 ## 14. Penutup
 
-Jika hanya satu hal yang dikerjakan dari dokumen ini, kerjakan **§6.1**: ubah halaman daftar menjadi API-driven dengan state loading/error/empty yang benar. Itu satu-satunya requirement inti yang saat ini belum terpenuhi. Setelah itu, rapikan keunikan kode, jalankan uji manual, dan tutup dengan bukti screenshot + README yang memetakan requirement ke implementasi. Kombinasi kepatuhan spesifikasi, bukti pengujian, dan presentasi yang rapi akan memberi nilai pembeda yang jauh lebih kuat daripada menambah fitur baru.
+Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: rekam video demo, deploy live demo, dan spot-check visual di ponsel.
+
+---
+
+## 15. Status Akhir Pengerjaan
+
+| Area | Status | Bukti |
+|---|---|---|
+| API-driven daftar peralatan | Selesai | `equipment-list.js`, Network tab 200, `PLAN.md` §4.1 |
+| State loading/empty/error/retry/401 | Selesai | Screenshot `docs/qa/screenshots/` |
+| Kode unik + unique index | Selesai | Migration restore, 21 test lulus |
+| Pembatasan viewer di backend | Selesai | Test 403 web/API + browser |
+| Kategori via seeder | Selesai | `DatabaseSeeder` idempotent |
+| Validasi & pesan Indonesia | Selesai | `lang/id`, `APP_LOCALE=id` |
+| Test otomatis | Selesai | 21 test / 117 assertion |
+| Uji CRUD HTTP | Selesai | 28 pemeriksaan lulus |
+| Tampilan desktop | Selesai | Screenshot admin/viewer |
+| Tampilan ponsel | Sebagian | Simulasi media query; device mode perlu manusia |
+| CI | Selesai (file) | Belum dijalankan di GitHub |
+| Format kode & commit | Selesai | Pint lulus, tree bersih |
+| Video demo | Belum | Skrip siap di `docs/demo-script.md` |
+| Live demo | Belum | Panduan siap di `docs/deploy.md` |
+| Modal konfirmasi & sesi habis | Belum diuji ulang | Ditandai di §10 |
+
+Detail per task dan cara menjalankannya ada di `TASKS.md`.

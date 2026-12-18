@@ -19,7 +19,8 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 5. Jangan menghapus fitur ekstra kecuali diminta eksplisit oleh manusia.
 6. Laporkan: file yang diubah, command yang dijalankan, hasil test, dan sisa risiko.
 
-**Baseline saat ini:** `php artisan test` = 17 test / 89 assertion lulus.
+**Baseline awal:** 17 test / 89 assertion.
+**Status 18 Des 2026:** 21 test / 117 assertion lulus; 17 dari 19 task selesai. T18 (video) dan T19 (live demo) menunggu manusia - persiapannya sudah tersedia di `docs/`.
 
 ---
 

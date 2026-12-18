@@ -45,6 +45,7 @@ Skrip memakai cookie jar terpisah untuk admin dan viewer, mengambil token CSRF d
 | Daftar viewer | Login viewer | Hanya aksi Detail; tanpa tambah/edit/hapus | `screenshots/desktop-viewer.png` |
 | Empty | Filter `TIDAK-ADA-999` | "Tidak ada data yang cocok" + saran reset | `screenshots/empty-state.png` |
 | Error + retry | `fetch` disimulasikan gagal | "Gagal memuat data" + pesan koneksi + tombol Coba lagi | `screenshots/error-state.png` |
+| 401 | `fetch` disimulasikan mengembalikan 401 | "Sesi Anda berakhir. Silakan masuk kembali. Masuk di sini." | Tidak ada screenshot |
 | 403 | Viewer membuka `/equipments/1/edit` | Halaman Akses ditolak | `screenshots/forbidden-403.png` |
 
 Catatan:

@@ -1,5 +1,7 @@
 # Panduan Deploy dan Akun Demo
 
+> **Status 18 Des 2026:** persiapan selesai. Deploy belum dilakukan (butuh akun, kredensial, dan akses infrastruktur).
+
 Dipersiapkan untuk T19. Eksekusi deploy tetap manusia karena butuh akun, kredensial, dan akses infrastruktur.
 
 ## Opsi target
