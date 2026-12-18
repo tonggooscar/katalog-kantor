@@ -2,7 +2,21 @@
 
 Aplikasi sederhana untuk mendata peralatan kantor. Ada dua cara pakai: lewat halaman web (Blade + Bootstrap) dan lewat API JSON (Laravel Sanctum). Masing-masing punya dua peran, **admin** yang bisa menambah/mengubah/menghapus data, dan **viewer** yang hanya bisa melihat.
 
+> **Branch `feat/api-single-endpoint`:** halaman web memakai Blade + session, dengan route tulis yang dilindungi middleware `admin`. Varian API-first (seluruh frontend mengonsumsi API) ada di branch `feat/api-full-consumption`.
+
 Stack yang dipakai: Laravel 13, PHP 8.3+, SQLite/MySQL, Bootstrap (file-nya sudah ada di `public/vendor`, jadi tidak perlu npm).
+
+## Mulai cepat
+
+```bash
+composer install
+cp .env.example .env        # Windows: Copy-Item .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+Buka `http://localhost:8000`, lalu login dengan `admin@kantor.com` / `password`. Sesuaikan database di `.env` dulu bila tidak memakai SQLite (lihat [Menyiapkan database](#menyiapkan-database)).
 
 ## Isi aplikasi
 
@@ -15,7 +29,10 @@ Stack yang dipakai: Laravel 13, PHP 8.3+, SQLite/MySQL, Bootstrap (file-nya suda
 - Ringkasan jumlah peralatan dan kategori di halaman daftar peralatan.
 - Halaman error 403 dan 404 dengan tampilan yang sama seperti halaman lain.
 - Pesan validasi berbahasa Indonesia (`lang/id`).
-- 23 feature test untuk alur web dan API.
+- Login dibatasi 5 percobaan per menit (web dan API).
+- Token API dicabut saat logout.
+- Koleksi Postman tersedia di `docs/api/katalog.postman_collection.json`.
+- 23 test / 126 assertion untuk alur web dan API.
 
 ## Keputusan desain
 
@@ -202,7 +219,10 @@ Catatan: tampilan ponsel diverifikasi dengan menerapkan aturan media query mobil
 ## Dokumen tambahan
 
 - `docs/api/katalog.postman_collection.json` - koleksi Postman (login, 401, CRUD, duplikat, viewer 403).
-- `docs/qa/` - skrip uji HTTP, output mentah, catatan responsif, dan screenshot.
+- `docs/qa/api-endpoints.md` - audit endpoint Equipment dan Category.
+- `docs/qa/manual-crud.md` - hasil uji CRUD manual.
+- `docs/qa/responsive.md` - catatan uji responsif.
+- `docs/qa/` - skrip uji HTTP, output mentah, dan screenshot.
 - `docs/demo-script.md` - skrip dan storyboard video demo.
 - `docs/deploy.md` - checklist deploy dan akun demo.
 - `TASKS.md` - status pekerjaan dan pembagian tugas AI/manusia.
@@ -348,7 +368,7 @@ Atau lewat script Composer (menjalankan `config:clear` dulu):
 composer test
 ```
 
-Saat README ini ditulis, seluruh 23 test berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
+Saat README ini ditulis, seluruh **23 test / 126 assertion** berjalan. Test memakai SQLite in-memory sesuai `phpunit.xml`, jadi database development tidak ikut berubah dan tidak perlu menyiapkan database khusus untuk testing.
 
 Menjalankan file atau test tertentu:
 
@@ -360,9 +380,19 @@ php artisan test --filter=test_viewer_cannot_manage_categories
 
 Daftar test-nya ada di `tests/Feature`:
 
-- `EquipmentApiTest` - autentikasi token, CRUD API, kode duplikat (termasuk data terhapus), field wajib, struktur respons, dan pembatasan viewer.
-- `CategoryTest` - CRUD kategori lewat web/API, validasi nama unik, dan kategori yang masih dipakai.
-- `EquipmentWebTest` - login/logout, redirect tamu, CRUD admin, filter lewat API, soft delete, duplikat via form, dan akses viewer.
+- `EquipmentApiTest` - autentikasi token, CRUD API, kode duplikat (termasuk data terhapus), field wajib, struktur respons, logout session, dan pembatasan viewer.
+- `CategoryTest` - CRUD kategori lewat web/API, validasi nama unik, kategori yang masih dipakai, dan kategori yang hanya dipakai data soft-deleted.
+- `EquipmentWebTest` - redirect tamu, login/logout web, CRUD admin + filter, soft delete, duplikat via form, dan akses viewer (403).
+
+### Uji browser manual (opsional)
+
+Jika Node.js + Playwright tersedia global di mesin Anda, browser bisa diotomasi tanpa menambah dependensi proyek:
+
+```powershell
+playwright.cmd codegen http://localhost:8000
+```
+
+Chrome DevTools MCP juga bisa dipakai untuk inspeksi console/network. Keduanya opsional dan tidak diperlukan untuk menjalankan aplikasi.
 
 Tiga skenario wajib dari take-home test dipetakan eksplisit:
 
@@ -414,8 +444,11 @@ tests/Feature/            feature test
 ## Kalau ada masalah
 
 - **Login web gagal dengan 419** - session/CSRF bermasalah. Coba `php artisan config:clear`, hapus cookie lama, lalu ulangi login.
+- **Login dibalas 429** - batas 5 percobaan per menit. Tunggu satu menit lalu coba lagi.
+- **Halaman malah kembali ke login** - session hilang atau kedaluwarsa. Login ulang; cookie session harus diaktifkan.
 - **SQLite: "Database file does not exist"** - file `database/database.sqlite` belum dibuat. Ulangi langkah pembuatan file di atas.
 - **API selalu 401** - cek header `Authorization: Bearer <token>`. Token baru didapat dari `POST /api/login`; token lama tetap berlaku sampai di-logout, jadi jangan heran kalau tabel `personal_access_tokens` berisi beberapa baris.
+- **API 401 setelah logout** - token memang sudah dicabut. Login lagi untuk mendapat token baru.
 - **Perubahan `.env` tidak terasa** - jalankan `php artisan config:clear` dan hentikan lalu jalankan ulang `php artisan serve`.
 - **Data uji ingin direset** - `php artisan migrate:fresh --seed`.
 
