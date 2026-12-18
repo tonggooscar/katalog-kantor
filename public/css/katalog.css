@@ -281,13 +281,27 @@ main.shell {
 }
 
 .link-action {
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 2px;
     border: 0;
     background: none;
     color: var(--kk-muted);
     font-size: 0.8125rem;
     text-decoration: none;
     cursor: pointer;
+}
+
+/* Indikator fokus eksplisit untuk keyboard (termasuk tombol "Keluar"). */
+a:focus-visible,
+button:focus-visible,
+.link-action:focus-visible,
+.btn-quiet:focus-visible {
+    outline: 2px solid var(--kk-accent);
+    outline-offset: 2px;
 }
 
 .link-action:hover {

@@ -380,22 +380,22 @@ Yang diperiksa:
 
 - [x] Tidak ada horizontal scroll halaman; tabel boleh scroll di dalam `.table-responsive`. (360/390/768/1440)
 - [x] Tombol tambah/edit/hapus tetap dapat dijangkau di layar kecil. (modal 360 muat, tombol terlihat)
-- [ ] Form full-width, label dan error tidak terpotong. (belum diuji di viewport kecil)
+- [x] Form full-width, label dan error tidak terpotong. (390px; error 422 berada di dalam viewport)
 - [x] Modal konfirmasi muat di layar ponsel; tombol Batal/Hapus terlihat. (360 & 390)
 - [x] Header/nav tidak pecah atau tumpang tindih. (lebar header tidak melebihi viewport)
 - [x] Teks status dan kode tidak overflow. (main tanpa overflow)
-- [ ] Fokus keyboard terlihat; modal bisa ditutup dengan Esc. (Esc lulus; indikator fokus belum diaudit)
-- [ ] Kontras teks cukup; target sentuh tombol memadai. (belum diukur)
-- [ ] Tidak ada error console di Chrome/Edge/Firefox. (Chromium bersih; Edge/Firefox belum)
+- [x] Fokus keyboard terlihat; modal bisa ditutup dengan Esc. (outline 2px terukur; Esc lulus)
+- [x] Kontras teks cukup; target sentuh tombol memadai. (Lighthouse a11y 100; semua target ≥ 24x24)
+- [x] Tidak ada error console di Chrome/Edge/Firefox. (ketiganya diuji; favicon 404 diperbaiki)
 
 ### 7.5 Bukti yang dikumpulkan
 
 - [x] Screenshot desktop daftar admin.
 - [x] Screenshot desktop daftar viewer (tanpa aksi tulis).
-- [ ] Screenshot mobile daftar + form. (daftar ada; form belum)
+- [x] Screenshot mobile daftar + form.
 - [x] Screenshot 403 viewer.
-- [ ] Screenshot 401 API (curl/Postman). (bukti HTTP ada; screenshot belum)
-- [ ] Screenshot state loading, empty, error. (empty & error ada; loading belum)
+- [x] Screenshot 401 API (curl/Postman).
+- [x] Screenshot state loading, empty, error.
 - [x] Output `php artisan test`.
 - [x] Catatan perangkat/browser.
 
@@ -571,7 +571,9 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 - QC round 2 (18 Des 2026): 28 test / 134 assertion, Pint lulus, 8 file JS valid; laporan di `docs/qa/qc-report-round2.md`.
 - Tooling global mesin: Playwright 1.66.1 + Chromium dan Chrome DevTools MCP 1.17.0; execution policy PowerShell `CurrentUser` = `RemoteSigned`. Panduan: `docs/qa/video-recording.md`.
 - Browser smoke: `docs/qa/browser-smoke.cjs` (16 pemeriksaan Playwright, exit 0/1) lulus.
+- UI checklist: `docs/qa/ui-checklist.cjs` (16 pemeriksaan: state, form mobile 422, fokus, target sentuh, Chromium/Edge/Firefox) lulus.
 - Responsif: viewport 360/390/768/1440 + emulasi iPhone 13 Chromium lulus tanpa overflow; screenshot di `docs/qa/screenshots/round2/responsive/`.
+- A11y diperbaiki: indikator fokus 2px dan target sentuh `.link-action` ≥ 24px; favicon SVG ditambahkan untuk menghilangkan 404 di Edge.
 - Sisa verifikasi: spot-check mobile di device asli, pagination API (keputusan produk), dan E2E/CI browser (opsional). Narasi video dilewati.
 
 ---

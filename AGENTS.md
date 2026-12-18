@@ -143,6 +143,7 @@ Tool berikut terpasang **global di komputer** (bukan dependensi proyek). Jangan 
 - **Memakai Playwright dari Node:** `$env:NODE_PATH = (npm.cmd root -g)` lalu jalankan skrip `.cjs` dengan `require('playwright')`. ESM tidak menghormati `NODE_PATH`.
 - **Rekam demo:** jalankan server `127.0.0.1:8000`, lalu `$env:NODE_PATH = (npm.cmd root -g); node docs/qa/record-demo.cjs`. Hasil WebM ada di `docs/qa/video/`; hentikan server setelah selesai dan bersihkan data `DEMO-*`.
 - **Browser smoke test:** dengan server hidup, `$env:NODE_PATH = (npm root -g); node docs/qa/browser-smoke.cjs` (exit 0 = lulus). Untuk uji responsif: buka `docs/qa/screenshots/round2/responsive/` atau jalankan ulang skrip viewport di `docs/qa/video-recording.md`.
+- **UI checklist:** dengan server hidup, `$env:NODE_PATH = (npm root -g); node docs/qa/ui-checklist.cjs` - menguji state loading/empty/error, form mobile 422, indikator fokus, target sentuh, dan console Chromium/Edge/Firefox. Screenshot ke `docs/qa/screenshots/round2/ui/`.
 - Panduan lengkap, konfigurasi MCP, dan batasan: `docs/qa/video-recording.md`.
 
 ## Larangan

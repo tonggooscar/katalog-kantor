@@ -477,6 +477,7 @@ QC dinyatakan selesai hanya jika:
 | Chrome DevTools MCP | 1.17.0 (global npm) | Chrome stable di `C:\Program Files\Google\Chrome\Application\chrome.exe`. |
 | PowerShell execution policy | `CurrentUser` = `RemoteSigned` | Shim `.ps1` npm kini bisa dipanggil langsung; `.cmd` tetap fallback. |
 | Perekam demo | `docs/qa/record-demo.cjs` | Panduan: `docs/qa/video-recording.md`. |
+| UI checklist | `docs/qa/ui-checklist.cjs` | 16/16 lulus; screenshot di `docs/qa/screenshots/round2/ui/`. |
 | Sampel video | `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720), `demo-mobile-955559.webm` (5,2 dtk, 390x844) | Video bisu + caption; narasi suara dilewati (tidak diminta). |
 
 Tidak ada dependensi proyek yang berubah; tool ini global di mesin. Hasil QC otomatis tetap 28 test / 134 assertion.

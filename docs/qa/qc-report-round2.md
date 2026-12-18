@@ -56,7 +56,7 @@ Catatan: sebelum perbaikan baseline adalah 20 test / 95 assertion; regression te
 | A6 Keamanan | Lulus dengan catatan | XSS aman, mass assignment diabaikan, `.env` 404, storage log 403; token tanpa expiry & CSP belum ada (known) |
 | A7 Performa | Lulus | Equipment list 2 query (eager load), category list 1 query; payload daftar 5 item = 1.710 karakter; tanpa pagination (known) |
 | A8 Aksesibilitas | Lulus | Lighthouse a11y 100; label, `aria-live`, `aria-busy`, Esc modal berfungsi (setelah transisi) |
-| A9 Responsif | Lulus | Viewport 360/390/768/1440 + emulasi iPhone 13 Chromium: tanpa overflow, modal muat, console bersih; device fisik/Safari belum |
+| A9 Responsif | Lulus | Viewport 360/390/768/1440 + emulasi iPhone 13 Chromium: tanpa overflow, modal muat, console bersih; UI checklist 16/16; device fisik/Safari belum |
 | A10 Celah test | Lulus dengan catatan | Regression test PHP + browser smoke Playwright (`docs/qa/browser-smoke.cjs`, 16 pemeriksaan); belum full E2E/CI |
 | A11 Konsistensi dokumentasi | Lulus setelah perbaikan | Angka dan label branch diselaraskan - lihat QC2-007 |
 | A12 Kualitas kode | Lulus | Pint lulus; tidak ada TODO/FIXME/`console.log`; dead code yang dilaporkan sebelumnya sudah bersih |
@@ -154,6 +154,7 @@ Seluruh temuan round 2 sudah ditindaklanjuti pada sesi yang sama ("perbaiki semu
 - Video demo sampel (bisu + caption): `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720) dan `docs/qa/video/demo-mobile-955559.webm` (5,2 dtk, 390x844).
 - Screenshot responsif round 2: `docs/qa/screenshots/round2/responsive/` (360, 390, 768, 1440, emulasi iPhone 13).
 - Browser smoke Playwright: `docs/qa/browser-smoke.cjs` (16 pemeriksaan, exit code 0/1).
+- UI checklist Playwright: `docs/qa/ui-checklist.cjs` (16 pemeriksaan, exit code 0/1) + screenshot `docs/qa/screenshots/round2/ui/` (loading, empty, error, 401 API, form mobile, 422 mobile).
 - Skrip perekam dan panduan: `docs/qa/record-demo.cjs`, `docs/qa/video-recording.md`.
 - Output mentah HTTP disimpan di folder temp sesi, **tidak** disalin ke repo karena berisi access token. Ringkasan pass/fail ada di laporan ini.
 - Output mentah test/Pint/`node --check` diringkas di §3.
@@ -243,5 +244,6 @@ Tooling ini dipasang **setelah** QC selesai; tidak mengubah hasil QC di atas.
 - **Execution policy:** PowerShell `CurrentUser` = `RemoteSigned`; shim `.ps1` npm kini berjalan langsung (`.cmd` tetap fallback).
 - **Perekam demo:** `docs/qa/record-demo.cjs` diuji end-to-end; menghasilkan `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720 VP9) dan `demo-mobile-955559.webm` (5,2 dtk, 390x844 VP9).
 - **Panduan:** `docs/qa/video-recording.md` (konfigurasi MCP, alur kerja, konversi, batasan).
+- **UI checklist:** `docs/qa/ui-checklist.cjs` lulus 16/16 setelah tiga perbaikan nyata: indikator fokus eksplisit 2px, target sentuh `.link-action` minimal 24x24, dan favicon SVG (menghilangkan 404 di Edge). Console bersih di Chromium, Edge, dan Firefox.
 - **Tidak ada dependensi proyek yang berubah** - tool global di mesin, bukan `composer.json`/`package.json`.
 - **Batasan:** rekaman Playwright hanya berisi halaman (tanpa chrome browser, DevTools, kursor OS, atau audio). Narasi suara tidak diperlukan; jika suatu saat video dengan Network tab dibutuhkan, gunakan Chrome headed + Xbox Game Bar/OBS.
