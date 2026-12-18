@@ -3,7 +3,7 @@
 @section('title', 'Akses ditolak — Katalog Kantor')
 
 @section('content')
-    <div class="panel panel-narrow-sm mt-4">
+    <div class="panel panel-narrow-sm mt-4" data-public-error>
         <div class="empty">
             <strong>Akses ditolak</strong>
             {{ $exception->getMessage() ?: 'Halaman ini hanya dapat dibuka oleh admin.' }}

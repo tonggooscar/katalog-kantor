@@ -1,4 +1,5 @@
 # Uji CRUD lewat HTTP terhadap server yang berjalan di http://127.0.0.1:8000
+# Catatan: skrip ini untuk branch feat/api-single-endpoint (form web + session).
 # Jalankan dari root repo: php artisan serve --host=127.0.0.1 --port=8000
 # Lalu: & .\docs\qa\manual-crud.ps1 | Tee-Object docs\qa\manual-crud-raw.txt
 

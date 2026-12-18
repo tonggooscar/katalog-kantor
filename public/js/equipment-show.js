@@ -23,8 +23,12 @@
         }
     }
 
-    api.requireUser().then(function (user) {
-        if (user.role === 'admin') {
+    api.requireUser().then(function () {
+        return api.apiFetch('/api/equipments/' + encodeURIComponent(id));
+    }).then(function (payload) {
+        var item = payload.data;
+
+        if (api.isAdmin()) {
             if (editLink) {
                 editLink.href = '/equipments/' + encodeURIComponent(id) + '/edit';
                 editLink.hidden = false;
@@ -33,15 +37,11 @@
             if (deleteButton) {
                 deleteButton.hidden = false;
                 deleteButton.setAttribute('data-confirm-url', '/api/equipments/' + encodeURIComponent(id));
-                deleteButton.setAttribute('data-confirm-label', 'Peralatan ini');
+                deleteButton.setAttribute('data-confirm-label', 'Peralatan "' + (item.name || '') + '"');
                 deleteButton.setAttribute('data-confirm-text', 'akan dihapus dari katalog.');
                 deleteButton.setAttribute('data-confirm-redirect', '/equipments');
             }
         }
-
-        return api.apiFetch('/api/equipments/' + encodeURIComponent(id));
-    }).then(function (payload) {
-        var item = payload.data;
 
         if (name) {
             name.textContent = item.name;

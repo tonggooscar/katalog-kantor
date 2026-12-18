@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Category;
 use App\Models\Equipment;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -16,43 +14,6 @@ class EquipmentService
     public function getAll(?string $search = null, ?int $categoryId = null, ?string $status = null): Collection
     {
         return $this->buildFilteredQuery($search, $categoryId, $status)->get();
-    }
-
-    /**
-     * Retrieve paginated equipment records for Web catalog views.
-     */
-    public function paginate(
-        ?string $search = null,
-        ?int $categoryId = null,
-        ?string $status = null,
-        int $perPage = 10
-    ): LengthAwarePaginator {
-        return $this->buildFilteredQuery($search, $categoryId, $status)
-            ->paginate($perPage)
-            ->withQueryString();
-    }
-
-    /**
-     * Compute summary statistics for equipment statuses and categories.
-     *
-     * @return array{total: int, aktif: int, nonaktif: int, categories: int}
-     */
-    public function getSummaryStats(): array
-    {
-        $countsByStatus = Equipment::query()
-            ->selectRaw('status, COUNT(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
-        $aktif = (int) ($countsByStatus['aktif'] ?? 0);
-        $nonaktif = (int) ($countsByStatus['nonaktif'] ?? 0);
-
-        return [
-            'total' => $aktif + $nonaktif,
-            'aktif' => $aktif,
-            'nonaktif' => $nonaktif,
-            'categories' => Category::count(),
-        ];
     }
 
     public function create(array $data): Equipment

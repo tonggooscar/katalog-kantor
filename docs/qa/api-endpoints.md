@@ -5,6 +5,7 @@
 - **Skrip:** `docs/qa/api-endpoints.ps1`
 - **Output mentah:** `docs/qa/api-endpoints-raw.txt`
 - **Hasil akhir:** **43 pemeriksaan, semuanya lulus**; 2 bug ditemukan dan diperbaiki.
+- **Catatan branch:** bagian web pada skrip mengasumsikan `feat/api-single-endpoint`. Di `feat/api-full-consumption`, halaman form adalah shell publik (200) dan pembatasan viewer terjadi saat submit API.
 
 ## Cara menjalankan
 

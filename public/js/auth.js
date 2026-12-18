@@ -61,8 +61,12 @@
         });
     }
 
-    if (document.body.hasAttribute('data-protected') && api.requireAuth()) {
-        api.loadCurrentUser().catch(function () {});
+    if (document.body.hasAttribute('data-protected')) {
+        if (api.getToken()) {
+            api.loadCurrentUser().catch(function () {});
+        } else if (!document.querySelector('[data-public-error]')) {
+            api.requireAuth();
+        }
     }
 
     var flash = api.consumeFlash();

@@ -17,7 +17,13 @@
 
         <div class="alert alert-danger mb-3" role="alert" data-login-error hidden></div>
 
-        <form data-login-form>
+        <noscript>
+            <div class="alert alert-info mb-3" role="status">
+                Aktifkan JavaScript untuk masuk. Tanpa JavaScript, form tidak dapat memproses login.
+            </div>
+        </noscript>
+
+        <form data-login-form method="post" action="{{ route('login') }}">
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
                 <input
@@ -26,6 +32,7 @@
                     name="email"
                     class="form-control"
                     placeholder="nama@kantor.com"
+                    autocomplete="username"
                     required
                     autofocus
                 >
@@ -38,6 +45,7 @@
                     id="password"
                     name="password"
                     class="form-control"
+                    autocomplete="current-password"
                     required
                 >
             </div>

@@ -73,7 +73,7 @@
             }
         }
 
-        if (response.status === 401) {
+        if (response.status === 401 && token) {
             clearToken();
 
             if (window.location.pathname !== '/login') {
@@ -86,7 +86,13 @@
         }
 
         if (!response.ok) {
-            var error = new Error((payload && payload.message) || ('Permintaan gagal (' + response.status + ').'));
+            var message = (payload && payload.message) || ('Permintaan gagal (' + response.status + ').');
+
+            if (response.status === 429) {
+                message = 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+            }
+
+            var error = new Error(message);
             error.status = response.status;
             error.errors = payload && payload.errors ? payload.errors : {};
             throw error;

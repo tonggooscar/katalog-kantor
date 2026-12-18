@@ -182,7 +182,11 @@
 
         setState('loading', 'Memuat data peralatan...');
 
-        api.apiFetch(buildUrl(), { signal: controller.signal })
+        var requestUrl = buildUrl();
+        var parsedUrl = new URL(requestUrl);
+        window.history.replaceState(null, '', window.location.pathname + parsedUrl.search);
+
+        api.apiFetch(requestUrl, { signal: controller.signal })
             .then(function (payload) {
                 var items = Array.isArray(payload.data) ? payload.data : [];
 

@@ -20,6 +20,7 @@
     var retry = root.querySelector('[data-retry]');
     var live = root.querySelector('[data-live-status]');
     var isAdmin = false;
+    var controller = null;
 
     function setState(state, message) {
         loading.hidden = state !== 'loading';
@@ -91,9 +92,14 @@
     }
 
     function load() {
+        if (controller) {
+            controller.abort();
+        }
+        controller = new AbortController();
+
         setState('loading', 'Memuat data kategori...');
 
-        api.apiFetch(apiUrl)
+        api.apiFetch(apiUrl, { signal: controller.signal })
             .then(function (payload) {
                 var items = Array.isArray(payload.data) ? payload.data : [];
 
@@ -110,7 +116,7 @@
                 setState('data', items.length + ' kategori dimuat.');
             })
             .catch(function (err) {
-                if (err.status === 401) {
+                if (err.name === 'AbortError' || err.status === 401) {
                     return;
                 }
 

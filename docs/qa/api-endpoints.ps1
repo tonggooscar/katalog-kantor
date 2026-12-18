@@ -1,4 +1,6 @@
 # Uji endpoint API dan web untuk EquipmentController dan CategoryController.
+# Catatan: bagian web mengasumsikan branch feat/api-single-endpoint (halaman form
+# diproteksi admin). Di branch feat/api-full-consumption, shell form boleh dibuka viewer.
 # Jalankan dari root repo saat server aktif:
 #   php artisan serve --host=127.0.0.1 --port=8000
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\docs\qa\api-endpoints.ps1

@@ -1,5 +1,7 @@
 # Bukti Uji CRUD (T16)
 
+> Catatan: dokumen ini dibuat untuk branch `feat/api-single-endpoint` (form web + session). Di branch `feat/api-full-consumption`, CRUD dilakukan JavaScript lewat API; bukti uji API ada di `api-endpoints.md`.
+
 - **Tanggal:** 18 Desember 2026
 - **Lingkungan:** Windows, PHP 8.3, MySQL `katalog_kantor`, server `php artisan serve` di `http://127.0.0.1:8000`
 - **Browser:** Chromium bawaan OpenCode desktop

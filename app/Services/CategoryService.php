@@ -8,14 +8,6 @@ use Illuminate\Database\Eloquent\Collection;
 class CategoryService
 {
     /**
-     * Retrieve all categories ordered alphabetically.
-     */
-    public function getAll(): Collection
-    {
-        return Category::orderBy('name')->get();
-    }
-
-    /**
      * Retrieve all categories with total equipment counts for dashboard/catalog views.
      */
     public function getAllWithEquipmentCount(): Collection

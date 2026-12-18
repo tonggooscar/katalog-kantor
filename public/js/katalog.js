@@ -49,8 +49,17 @@
                     }
                 })
                 .catch(function (error) {
-                    window.alert(error.message);
                     $button.prop('disabled', false);
+
+                    var box = document.querySelector('[data-flash]');
+                    if (box) {
+                        box.className = 'alert alert-danger mt-3 mb-0';
+                        box.textContent = error.message;
+                        box.hidden = false;
+                        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else {
+                        window.alert(error.message);
+                    }
                 });
         });
 
