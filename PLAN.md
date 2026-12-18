@@ -598,7 +598,7 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 | Test otomatis | Selesai | 31 test / 165 assertion |
 | Uji CRUD HTTP | Selesai | 28 pemeriksaan lulus |
 | Tampilan desktop | Selesai | Screenshot admin/viewer |
-| Tampilan ponsel | Sebagian | Video viewport 390px via Playwright; device/touch asli perlu manusia |
+| Tampilan ponsel | Selesai (emulasi) | 24/24 PASS di iPhone 13, Pixel 5, Galaxy S9+, iPad Mini via Playwright; device fisik/Safari belum diuji |
 | CI | Selesai (file) | Belum dijalankan di GitHub |
 | Format kode & commit | Selesai | Pint lulus; QC round 2 di-commit (`597b4e6`, `46648e8`), belum di-push |
 | Video demo | Selesai (opsional) | `docs/qa/record-demo.cjs`; sampel bisu tersedia, narasi suara dilewati |

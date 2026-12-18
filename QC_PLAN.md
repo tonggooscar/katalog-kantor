@@ -479,6 +479,7 @@ QC dinyatakan selesai hanya jika:
 | PowerShell execution policy | `CurrentUser` = `RemoteSigned` | Shim `.ps1` npm kini bisa dipanggil langsung; `.cmd` tetap fallback. |
 | Perekam demo | `docs/qa/record-demo.cjs` | Panduan: `docs/qa/video-recording.md`. |
 | UI checklist | `docs/qa/ui-checklist.cjs` | 16/16 lulus; screenshot di `docs/qa/screenshots/round2/ui/`. |
+| Mobile emulation | `docs/qa/mobile-check.cjs` | 24/24 lulus (iPhone 13, Pixel 5, Galaxy S9+, iPad Mini); screenshot di `docs/qa/screenshots/round2/mobile/`. |
 | Sampel video | `docs/qa/video/demo-955559.webm` (32,9 dtk, 1280x720), `demo-mobile-955559.webm` (5,2 dtk, 390x844) | Video bisu + caption; narasi suara dilewati (tidak diminta). |
 
 Tidak ada dependensi proyek yang berubah; tool ini global di mesin. Hasil QC otomatis tetap 31 test / 165 assertion.

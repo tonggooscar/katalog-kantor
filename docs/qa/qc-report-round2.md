@@ -126,7 +126,7 @@ Seluruh temuan round 2 sudah ditindaklanjuti pada sesi yang sama ("perbaiki semu
 | `GET /api/equipments` tanpa pagination | Fixed | `page`/`per_page` (maks 100, default 15) + `meta` total/active/inactive; kontrol halaman di UI; feature test + runtime 12/12 PASS. |
 | Belum ada CSP | Fixed | CSP + security headers ditambahkan; Bootstrap tetap berjalan. |
 | Tidak ada test JS/browser otomatis | Fixed (lokal) | Diuji ulang 18 Des 2026: `browser-smoke.cjs` 16/16 dan `ui-checklist.cjs` 16/16 lulus (exit 0) dengan Playwright global di Chromium/Edge/Firefox. Eksekusi otomatis di CI masih belum. |
-| Verifikasi mobile | Sebagian | Emulasi Chromium iPhone 13 (viewport/touch/DPR/UA) dan viewport 360/390/768/1440 lulus; device fisik/Safari butuh manusia. |
+| Verifikasi mobile | Fixed (emulasi) | Diuji ulang dengan Playwright: iPhone 13, Pixel 5, Galaxy S9+, iPad Mini (viewport/touch/DPR/UA) - 24/24 PASS untuk daftar, form, kategori, dan modal; screenshot di `docs/qa/screenshots/round2/mobile/`. Device fisik/Safari asli tidak diperlukan untuk requirement responsif, tetapi tetap belum diuji. |
 | jQuery untuk modal | Fixed | `katalog.js` diubah ke vanilla JS; jQuery tidak lagi dimuat. |
 | Pesan 404/429/401 API berbahasa Inggris | Fixed | Exception renderer mengembalikan pesan Indonesia untuk API. |
 

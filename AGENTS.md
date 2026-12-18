@@ -144,6 +144,7 @@ Tool berikut terpasang **global di komputer** (bukan dependensi proyek). Jangan 
 - **Rekam demo:** jalankan server `127.0.0.1:8000`, lalu `$env:NODE_PATH = (npm.cmd root -g); node docs/qa/record-demo.cjs`. Hasil WebM ada di `docs/qa/video/`; hentikan server setelah selesai dan bersihkan data `DEMO-*`.
 - **Browser smoke test:** dengan server hidup, `$env:NODE_PATH = (npm root -g); node docs/qa/browser-smoke.cjs` (exit 0 = lulus). Untuk uji responsif: buka `docs/qa/screenshots/round2/responsive/` atau jalankan ulang skrip viewport di `docs/qa/video-recording.md`.
 - **UI checklist:** dengan server hidup, `$env:NODE_PATH = (npm root -g); node docs/qa/ui-checklist.cjs` - menguji state loading/empty/error, form mobile 422, indikator fokus, target sentuh, dan console Chromium/Edge/Firefox. Screenshot ke `docs/qa/screenshots/round2/ui/`.
+- **Mobile emulation:** dengan server hidup, `$env:NODE_PATH = (npm root -g); node docs/qa/mobile-check.cjs` - emulasi iPhone 13, Pixel 5, Galaxy S9+, iPad Mini (viewport/touch/DPR/UA). Screenshot ke `docs/qa/screenshots/round2/mobile/`.
 - Panduan lengkap, konfigurasi MCP, dan batasan: `docs/qa/video-recording.md`.
 
 ## Larangan
