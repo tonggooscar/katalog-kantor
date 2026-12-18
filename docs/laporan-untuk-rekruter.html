@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan untuk Rekruter - Katalog Kantor</title>
+<style>
+    :root {
+        --ink: #1c1c1a;
+        --muted: #6f6d66;
+        --line: #e2e1db;
+        --soft: #f6f6f3;
+        --surface: #ffffff;
+        --accent: #2c5545;
+        --accent-soft: #edf3ef;
+        --accent-line: #cfe0d6;
+        --warn: #8a6d3b;
+        --warn-soft: #fdf6e7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: #efeee9;
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page {
+        width: 210mm;
+        max-width: 100%;
+        margin: 24px auto;
+        padding: 18mm 16mm;
+        background: var(--surface);
+        box-shadow: 0 10px 40px rgba(28, 28, 26, .12);
+    }
+
+    /* Cover */
+    .cover {
+        padding: 28px 30px 26px;
+        border-radius: 14px;
+        color: #fff;
+        background:
+            radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, .14) 0%, transparent 55%),
+            linear-gradient(135deg, #2c5545 0%, #1f4034 100%);
+    }
+
+    .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        opacity: .78;
+    }
+
+    .cover h1 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 1.1;
+        letter-spacing: -.03em;
+    }
+
+    .cover .lead {
+        margin: 10px 0 18px;
+        max-width: 34em;
+        font-size: 15px;
+        opacity: .92;
+    }
+
+    .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        font-size: 11.5px;
+    }
+
+    .meta span {
+        padding: 3px 9px;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .08);
+    }
+
+    /* Stats */
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0 6px;
+    }
+
+    .stats div {
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--soft);
+    }
+
+    .stats strong {
+        display: block;
+        font-size: 22px;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        color: var(--accent);
+    }
+
+    .stats span {
+        display: block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        color: var(--muted);
+    }
+
+    /* Sections */
+    section { margin-top: 26px; }
+
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 12px;
+        font-size: 19px;
+        letter-spacing: -.02em;
+    }
+
+    h2::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+    }
+
+    .section-note {
+        margin: -4px 0 14px;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    /* Requirement table */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+    }
+
+    thead th {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        font-size: 10px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    tbody td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #efeee9;
+        vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td { background: #fbfbf9; }
+
+    .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Cards */
+    .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .card {
+        break-inside: avoid;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--accent);
+        border-radius: 10px;
+        background: var(--surface);
+    }
+
+    .card h3 {
+        margin: 0 0 8px;
+        font-size: 13.5px;
+        letter-spacing: -.01em;
+    }
+
+    .card ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 12.5px;
+        color: #3d3c38;
+    }
+
+    .card li { margin: 4px 0; }
+
+    /* Not-done list */
+    .todo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 12px;
+        font-size: 12.5px;
+    }
+
+    .todo div {
+        break-inside: avoid;
+        padding: 9px 12px;
+        border: 1px dashed #d8d5cc;
+        border-radius: 8px;
+        background: var(--warn-soft);
+    }
+
+    .todo strong { display: block; font-size: 12.5px; }
+    .todo span { color: var(--warn); }
+
+    /* Quote */
+    blockquote {
+        margin: 0;
+        padding: 18px 22px;
+        border-left: 5px solid var(--accent);
+        border-radius: 0 10px 10px 0;
+        background: var(--accent-soft);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    blockquote p { margin: 0; }
+
+    .doc-footer {
+        margin-top: 26px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 10.5px;
+        color: var(--muted);
+    }
+
+    code {
+        padding: 1px 5px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--soft);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .9em;
+    }
+
+    @media (max-width: 720px) {
+        .page { width: auto; margin: 0; padding: 20px; box-shadow: none; }
+        .stats { grid-template-columns: 1fr 1fr; }
+        .cards, .todo { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+        body { background: #fff; font-size: 10.5pt; }
+        .page { width: auto; margin: 0; padding: 0; box-shadow: none; }
+        .cover { break-after: avoid; }
+        section { margin-top: 18px; }
+        h2 { font-size: 14pt; }
+        h3 { break-after: avoid; }
+        tr, .card, .todo div, blockquote { break-inside: avoid; }
+        .doc-footer { break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<main class="page">
+
+    <header class="cover">
+        <p class="eyebrow">Laporan Proyek</p>
+        <h1>Katalog Kantor</h1>
+        <p class="lead">Apa yang diminta, apa yang sudah dibuat, dan apa yang melebihi permintaan.</p>
+        <div class="meta">
+            <span>18 Desember 2026</span>
+            <span>Laravel 13 &middot; PHP 8.3+</span>
+            <span>Branch feat/api-full-consumption</span>
+        </div>
+    </header>
+
+    <div class="stats">
+        <div><strong>15/15</strong><span>area permintaan selesai</span></div>
+        <div><strong>31</strong><span>test otomatis lulus</span></div>
+        <div><strong>12</strong><span>endpoint API</span></div>
+        <div><strong>4</strong><span>device diemulasi</span></div>
+    </div>
+
+    <section>
+        <h2>Yang Diminta, dan Semuanya Sudah Ada</h2>
+        <p class="section-note">Daftar ini mengikuti requirement take-home yang tercatat di <code>PLAN.md</code>.</p>
+        <table>
+            <thead>
+                <tr><th style="width:34%">Permintaan</th><th style="width:12%">Status</th><th>Arti sederhananya</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Login dua peran: admin &amp; viewer</td><td><span class="pill">Selesai</span></td><td>Admin bisa masuk dan mengelola, viewer cuma bisa lihat.</td></tr>
+                <tr><td>Admin bisa tambah, lihat, ubah, hapus peralatan</td><td><span class="pill">Selesai</span></td><td>Semua operasi dasar data peralatan tersedia.</td></tr>
+                <tr><td>Viewer hanya bisa melihat</td><td><span class="pill">Selesai</span></td><td>Tombol tulis tidak muncul, dan tetap ditolak di sistem.</td></tr>
+                <tr><td>Pembatasan di sistem, bukan cuma sembunyikan tombol</td><td><span class="pill">Selesai</span></td><td>Viewer yang mencoba menyelinap lewat jalur lain tetap ditolak.</td></tr>
+                <tr><td>Data: kode, nama, kategori, status</td><td><span class="pill">Selesai</span></td><td>Keempat kolom ada dan divalidasi.</td></tr>
+                <tr><td>Kode harus unik</td><td><span class="pill">Selesai</span></td><td>Kode yang sudah dipakai ditolak, termasuk milik data yang sudah dihapus.</td></tr>
+                <tr><td>Kategori diisi lewat seeder</td><td><span class="pill">Selesai</span></td><td>Kategori awal otomatis tersedia saat aplikasi disiapkan.</td></tr>
+                <tr><td>Halaman daftar + form tambah/ubah</td><td><span class="pill">Selesai</span></td><td>Ada halaman untuk melihat dan mengelola data.</td></tr>
+                <tr><td>API JSON yang aman</td><td><span class="pill">Selesai</span></td><td>12 jalur data yang dilindungi login.</td></tr>
+                <tr><td>Halaman daftar mengambil data lewat API</td><td><span class="pill">Selesai</span></td><td>Tabel diambil dari jalur data, bukan ditanam langsung dari server.</td></tr>
+                <tr><td>Tampilan rapi &amp; responsif</td><td><span class="pill">Selesai</span></td><td>Diuji di 4 ukuran layar dan 4 model HP/tablet (emulasi).</td></tr>
+                <tr><td>Pesan validasi, sukses, kosong, gagal</td><td><span class="pill">Selesai</span></td><td>Semua kondisi punya pesan yang jelas.</td></tr>
+                <tr><td>Konfirmasi sebelum hapus</td><td><span class="pill">Selesai</span></td><td>Muncul dialog Batal/Hapus.</td></tr>
+                <tr><td>3 test otomatis wajib</td><td><span class="pill">Selesai</span></td><td>Viewer ditolak, kode duplikat ditolak, update tanpa ganti kode berhasil.</td></tr>
+                <tr><td>Uji manual CRUD + desktop/ponsel</td><td><span class="pill">Selesai</span></td><td>Sudah diuji dan didokumentasikan.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Yang Dibuat Melebihi Permintaan</h2>
+        <p class="section-note">Semua ini tidak wajib, tetapi menambah nilai di sisi pemakaian, keamanan, perawatan, dan presentasi.</p>
+        <div class="cards">
+            <article class="card">
+                <h3>Biar makin enak dipakai</h3>
+                <ul>
+                    <li>Kelola kategori penuh: tambah, ubah, hapus.</li>
+                    <li>Halaman detail peralatan.</li>
+                    <li>Pencarian dan filter kategori/status - padahal ditulis "tidak perlu".</li>
+                    <li>Ringkasan jumlah peralatan dan kategori.</li>
+                    <li>Halaman error 403/404 yang dibuat khusus.</li>
+                    <li>Pesan aplikasi berbahasa Indonesia.</li>
+                </ul>
+            </article>
+            <article class="card">
+                <h3>Biar data dan akses lebih aman</h3>
+                <ul>
+                    <li>Kode unik dijaga aplikasi <em>dan</em> database.</li>
+                    <li>Soft delete untuk jejak audit.</li>
+                    <li>Batas percobaan login.</li>
+                    <li>Token login punya masa berlaku.</li>
+                    <li>Pengamanan browser: CSP dan header keamanan.</li>
+                    <li>Pagination agar data besar tidak dikirim sekaligus.</li>
+                </ul>
+            </article>
+            <article class="card">
+                <h3>Biar gampang dipercaya dan dirawat</h3>
+                <ul>
+                    <li>31 test otomatis, jauh di atas 3 yang diminta.</li>
+                    <li>Test browser Playwright: Chromium, Edge, Firefox.</li>
+                    <li>Laporan QC lengkap round 1 dan round 2.</li>
+                    <li>Koleksi Postman untuk mencoba API.</li>
+                    <li>CI GitHub Actions.</li>
+                    <li>Dockerfile dan manifest Kubernetes.</li>
+                </ul>
+            </article>
+            <article class="card">
+                <h3>Biar presentasi gampang</h3>
+                <ul>
+                    <li>Screenshot desktop, mobile, kosong, dan error.</li>
+                    <li>Skrip dan storyboard video demo.</li>
+                    <li>Perekam video otomatis: 32,9 detik desktop + 5,2 detik mobile.</li>
+                    <li>Panduan tool demo untuk agent/AI.</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section>
+        <h2>Yang Belum Dibuat, dan Kenapa</h2>
+        <div class="todo">
+            <div><strong>Registrasi / lupa password</strong><span>Memang tidak diminta.</span></div>
+            <div><strong>Live demo online</strong><span>Tidak diminta; deploy bukan bagian tugas.</span></div>
+            <div><strong>Narasi suara video demo</strong><span>Dilewati karena video hanya opsional.</span></div>
+            <div><strong>CI berjalan di GitHub</strong><span>Butuh push dan izin; file CI sudah ada.</span></div>
+            <div><strong>Uji di HP asli / Safari</strong><span>Sudah diemulasi untuk 4 device; perangkat fisik hanya nice-to-have.</span></div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Ringkasan Satu Kalimat</h2>
+        <blockquote>
+            <p>Semua yang diminta recruiter sudah selesai, plus banyak tambahan di sisi keamanan, test, dokumentasi, dan presentasi - tanpa mengerjakan hal yang memang tidak diminta seperti registrasi atau live demo.</p>
+        </blockquote>
+    </section>
+
+    <footer class="doc-footer">
+        Sumber teks: <code>docs/laporan-untuk-rekruter.md</code> &middot; Detail teknis: <code>docs/qa/qc-report-round2.md</code> &middot; 18 Desember 2026
+    </footer>
+
+</main>
+</body>
+</html>
