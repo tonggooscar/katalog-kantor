@@ -30,14 +30,14 @@ class EquipmentController extends Controller
 
         return response()->json([
             'message' => 'Peralatan berhasil ditambahkan.',
-            'data' => $equipment->load('category')
+            'data' => $equipment->load('category'),
         ], 201);
     }
 
     public function show(Equipment $equipment)
     {
         return response()->json([
-            'data' => $equipment->load('category')
+            'data' => $equipment->load('category'),
         ]);
     }
 
@@ -47,7 +47,7 @@ class EquipmentController extends Controller
 
         return response()->json([
             'message' => 'Peralatan berhasil diperbarui.',
-            'data' => $updated
+            'data' => $updated,
         ]);
     }
 
@@ -56,7 +56,7 @@ class EquipmentController extends Controller
         $this->equipmentService->delete($equipment);
 
         return response()->json([
-            'message' => 'Peralatan berhasil dihapus.'
+            'message' => 'Peralatan berhasil dihapus.',
         ]);
     }
 }

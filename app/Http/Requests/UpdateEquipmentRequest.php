@@ -16,15 +16,16 @@ class UpdateEquipmentRequest extends FormRequest
     {
         return [
             'category_id' => 'sometimes|required|exists:categories,id',
-            'code'        => [
+            'code' => [
                 'sometimes',
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('equipment', 'code')->ignore($this->route('equipment')),
+                Rule::unique('equipment', 'code')
+                    ->ignore($this->route('equipment')),
             ],
-            'name'        => 'sometimes|required|string|max:150',
-            'status'      => 'sometimes|required|in:aktif,nonaktif',
+            'name' => 'sometimes|required|string|max:150',
+            'status' => 'sometimes|required|in:aktif,nonaktif',
         ];
     }
 
@@ -32,9 +33,9 @@ class UpdateEquipmentRequest extends FormRequest
     {
         return [
             'category_id' => 'kategori',
-            'code'        => 'kode peralatan',
-            'name'        => 'nama peralatan',
-            'status'      => 'status',
+            'code' => 'kode peralatan',
+            'name' => 'nama peralatan',
+            'status' => 'status',
         ];
     }
 }

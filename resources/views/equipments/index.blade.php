@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peralatan — Katalog Kantor')
+@section('title', 'Peralatan - Katalog Kantor')
 
 @section('content')
     <div class="page-head">
@@ -14,14 +14,14 @@
         @endif
     </div>
 
-    <div class="meta-strip">
-        <span><b>{{ $stats['total'] }}</b> peralatan</span>
-        <span><b>{{ $stats['aktif'] }}</b> aktif</span>
-        <span><b>{{ $stats['nonaktif'] }}</b> nonaktif</span>
-        <span><b>{{ $stats['categories'] }}</b> kategori</span>
+    <div class="meta-strip" data-summary hidden>
+        <span><b data-summary-total>0</b> peralatan</span>
+        <span><b data-summary-active>0</b> aktif</span>
+        <span><b data-summary-inactive>0</b> nonaktif</span>
+        <span><b>{{ $categories->count() }}</b> kategori</span>
     </div>
 
-    <form method="GET" action="{{ route('equipments.index') }}" class="panel panel-pad mb-3">
+    <form method="GET" action="{{ route('equipments.index') }}" class="panel panel-pad mb-3" data-filter-form>
         <div class="row g-2 align-items-end">
             <div class="col-12 col-md-4">
                 <label for="search" class="form-label">Cari</label>
@@ -29,7 +29,6 @@
                     type="text"
                     id="search"
                     name="search"
-                    value="{{ $search }}"
                     class="form-control form-control-sm"
                     placeholder="Kode atau nama peralatan"
                 >
@@ -40,9 +39,7 @@
                 <select id="category_id" name="category_id" class="form-select form-select-sm">
                     <option value="">Semua kategori</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected($categoryId === $category->id)>
-                            {{ $category->name }}
-                        </option>
+                        <option value="{{ $category->id }}">{{ $category->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -51,92 +48,73 @@
                 <label for="status" class="form-label">Status</label>
                 <select id="status" name="status" class="form-select form-select-sm">
                     <option value="">Semua</option>
-                    <option value="aktif" @selected($status === 'aktif')>Aktif</option>
-                    <option value="nonaktif" @selected($status === 'nonaktif')>Nonaktif</option>
+                    <option value="aktif">Aktif</option>
+                    <option value="nonaktif">Nonaktif</option>
                 </select>
             </div>
 
             <div class="col-12 col-md-3">
                 <div class="form-actions">
                     <button type="submit" class="btn btn-sm btn-primary">Filter</button>
-                    @if ($search || $categoryId || $status)
-                        <a href="{{ route('equipments.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
-                    @endif
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-reset>Reset</button>
                 </div>
             </div>
         </div>
     </form>
 
-    <div class="panel">
-        @if ($equipments->isEmpty())
-            <div class="empty">
-                <strong>Belum ada peralatan</strong>
-                @if ($search || $categoryId || $status)
-                    Tidak ada data yang cocok dengan filter tersebut.
-                @elseif (auth()->user()->isAdmin())
-                    Mulai dengan menambahkan peralatan pertama.
-                @else
-                    Data peralatan belum diisi oleh admin.
-                @endif
-            </div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Kode</th>
-                            <th>Nama</th>
-                            <th>Kategori</th>
-                            <th>Status</th>
-                            <th>Diperbarui</th>
-                            <th class="col-actions">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($equipments as $item)
-                            <tr>
-                                <td><span class="code">{{ $item->code }}</span></td>
-                                <td>
-                                    <a href="{{ route('equipments.show', $item) }}">{{ $item->name }}</a>
-                                </td>
-                                <td>{{ $item->category?->name ?? '—' }}</td>
-                                <td>
-                                    @if ($item->status === 'aktif')
-                                        <span class="status status-on">Aktif</span>
-                                    @else
-                                        <span class="status status-off">Nonaktif</span>
-                                    @endif
-                                </td>
-                                <td class="text-secondary">{{ $item->updated_at?->format('d/m/Y H:i') }}</td>
-                                <td>
-                                    <div class="row-actions">
-                                        <a href="{{ route('equipments.show', $item) }}" class="link-action">Detail</a>
+    <div
+        class="panel"
+        data-equipment-index
+        data-api-url="{{ $apiUrl }}"
+        data-is-admin="{{ auth()->user()->isAdmin() ? '1' : '0' }}"
+        data-login-url="{{ route('login') }}"
+        data-show-url-template="{{ route('equipments.show', ['equipment' => '__ID__']) }}"
+        data-edit-url-template="{{ route('equipments.edit', ['equipment' => '__ID__']) }}"
+        data-delete-url-template="{{ route('equipments.destroy', ['equipment' => '__ID__']) }}"
+    >
+        <div class="empty" data-state-loading>
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Memuat data peralatan...
+        </div>
 
-                                        @if (auth()->user()->isAdmin())
-                                            <a href="{{ route('equipments.edit', $item) }}" class="link-action">Edit</a>
-                                            <button
-                                                type="button"
-                                                class="link-action is-danger"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#confirmDialog"
-                                                data-action="{{ route('equipments.destroy', $item) }}"
-                                                data-label="Peralatan “{{ $item->name }}”"
-                                                data-text="akan dihapus dari katalog."
-                                            >Hapus</button>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+        <div class="empty" data-state-error hidden role="alert">
+            <strong>Gagal memuat data</strong>
+            <p class="mb-3" data-error-message>Terjadi kesalahan saat mengambil data peralatan.</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-retry>Coba lagi</button>
+        </div>
 
-            @if ($equipments->hasPages())
-                <div class="pagination-wrap">
-                    {{ $equipments->links('pagination::bootstrap-5') }}
-                </div>
-            @endif
-        @endif
+        <div class="empty" data-state-empty hidden>
+            <strong data-empty-title>Belum ada peralatan</strong>
+            <span data-empty-text>Data peralatan belum diisi.</span>
+        </div>
+
+        <div class="table-responsive" data-state-data hidden>
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama</th>
+                        <th>Kategori</th>
+                        <th>Status</th>
+                        <th>Diperbarui</th>
+                        <th class="col-actions">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody data-rows></tbody>
+            </table>
+        </div>
+
+        <div class="visually-hidden" aria-live="polite" data-live-status></div>
     </div>
+
+    <noscript>
+        <div class="alert alert-info mt-3" role="status">
+            Halaman daftar membutuhkan JavaScript. Data juga tersedia langsung di
+            <a href="{{ $apiUrl }}">{{ $apiUrl }}</a>.
+        </div>
+    </noscript>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/equipment-list.js') }}" defer></script>
+@endpush

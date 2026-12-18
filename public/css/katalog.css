@@ -554,4 +554,56 @@ main.shell {
     .detail th {
         width: 120px;
     }
+
+    /* Daftar peralatan berubah dari tabel menjadi kartu vertikal. */
+    .table-responsive {
+        overflow: visible;
+    }
+
+    .table > thead {
+        display: none;
+    }
+
+    .table,
+    .table > tbody,
+    .table > tbody > tr,
+    .table > tbody > tr > td {
+        display: block;
+        width: 100%;
+    }
+
+    .table > tbody > tr {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--kk-line-soft);
+    }
+
+    .table > tbody > tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table > tbody > tr > td {
+        padding: 0.2rem 0;
+        border: 0;
+    }
+
+    .table > tbody > tr > td[data-label] {
+        display: flex;
+        align-items: baseline;
+        gap: 0.25rem;
+    }
+
+    .table > tbody > tr > td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 6.5rem;
+        width: 6.5rem;
+        color: var(--kk-muted);
+        font-size: 0.7rem;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+
+    .table .row-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
 }

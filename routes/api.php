@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Endpoint Publik
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Endpoint Terproteksi (Harus Login / Membawa Bearer Token)
 Route::middleware('auth:sanctum')->group(function () {

@@ -9,7 +9,6 @@ use App\Models\Equipment;
 use App\Services\CategoryService;
 use App\Services\EquipmentService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class EquipmentController extends Controller
@@ -19,24 +18,14 @@ class EquipmentController extends Controller
         protected CategoryService $categoryService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(): View
     {
-        $search = $request->string('search')->trim()->toString() ?: null;
-        $categoryId = $request->filled('category_id') ? $request->integer('category_id') : null;
-        $status = $request->string('status')->trim()->toString() ?: null;
-
-        $equipments = $this->equipmentService->paginate($search, $categoryId, $status, 10);
-        $stats = $this->equipmentService->getSummaryStats();
         $categories = $this->categoryService->getAll();
 
-        return view('equipments.index', compact(
-            'equipments',
-            'stats',
-            'categories',
-            'search',
-            'categoryId',
-            'status',
-        ));
+        return view('equipments.index', [
+            'categories' => $categories,
+            'apiUrl' => url('/api/equipments'),
+        ]);
     }
 
     public function create(): View

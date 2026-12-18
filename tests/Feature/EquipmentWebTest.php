@@ -60,8 +60,13 @@ class EquipmentWebTest extends TestCase
 
         $this->get('/equipments')
             ->assertStatus(200)
-            ->assertSee('Monitor 24 Inch')
+            ->assertSee('data-equipment-index', false)
+            ->assertSee('data-is-admin="0"', false)
             ->assertDontSee('+ Tambah Peralatan');
+
+        $this->getJson('/api/equipments')
+            ->assertStatus(200)
+            ->assertJsonFragment(['name' => 'Monitor 24 Inch']);
 
         $this->get('/categories')
             ->assertStatus(200)
@@ -106,10 +111,10 @@ class EquipmentWebTest extends TestCase
 
         $equipment = Equipment::where('code', 'EQ-201')->firstOrFail();
 
-        // Filter
-        $this->get('/equipments?search=Laptop&category_id='.$catA->id.'&status=aktif')
+        // Filter (dilayani endpoint API yang dipakai halaman daftar)
+        $this->getJson('/api/equipments?search=Laptop&category_id='.$catA->id.'&status=aktif')
             ->assertStatus(200)
-            ->assertSee('Laptop Kerja');
+            ->assertJsonFragment(['name' => 'Laptop Kerja']);
 
         // Update with same code
         $this->put("/equipments/{$equipment->id}", [
@@ -132,5 +137,56 @@ class EquipmentWebTest extends TestCase
             ->assertRedirect('/equipments');
 
         $this->assertSoftDeleted('equipment', ['id' => $equipment->id]);
+    }
+
+    public function test_soft_deleted_code_cannot_be_reused_via_web_form(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Elektronik']);
+
+        $oldEquipment = Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'BRG-003',
+            'name' => 'Laptop Lama',
+            'status' => 'nonaktif',
+        ]);
+        $oldEquipment->delete();
+
+        $this->actingAs($admin);
+
+        $this->post('/equipments', [
+            'category_id' => $category->id,
+            'code' => 'BRG-003',
+            'name' => 'Laptop Baru',
+            'status' => 'aktif',
+        ])->assertSessionHasErrors('code')
+            ->assertRedirect();
+
+        $this->assertSoftDeleted('equipment', ['id' => $oldEquipment->id]);
+        $this->assertSame(1, Equipment::withTrashed()->where('code', 'BRG-003')->count());
+    }
+
+    public function test_duplicate_code_is_rejected_via_web_form(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Elektronik']);
+
+        Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'EQ-DUP',
+            'name' => 'Laptop',
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->post('/equipments', [
+            'category_id' => $category->id,
+            'code' => 'EQ-DUP',
+            'name' => 'Laptop Kedua',
+            'status' => 'aktif',
+        ])->assertSessionHasErrors('code');
+
+        $this->assertSame(1, Equipment::where('code', 'EQ-DUP')->count());
     }
 }
