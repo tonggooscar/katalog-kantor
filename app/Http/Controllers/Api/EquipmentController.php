@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreEquipmentRequest;
+use App\Http\Requests\UpdateEquipmentRequest;
+use App\Models\Equipment;
+use App\Services\EquipmentService;
+use Illuminate\Http\Request;
+
+class EquipmentController extends Controller
+{
+    public function __construct(protected EquipmentService $equipmentService) {}
+
+    public function index(Request $request)
+    {
+        $search = $request->string('search')->trim()->toString() ?: null;
+        $categoryId = $request->filled('category_id') ? $request->integer('category_id') : null;
+        $status = $request->string('status')->trim()->toString() ?: null;
+
+        return response()->json([
+            'data' => $this->equipmentService->getAll($search, $categoryId, $status),
+        ]);
+    }
+
+    public function store(StoreEquipmentRequest $request)
+    {
+        $equipment = $this->equipmentService->create($request->validated());
+
+        return response()->json([
+            'message' => 'Peralatan berhasil ditambahkan.',
+            'data' => $equipment->load('category')
+        ], 201);
+    }
+
+    public function show(Equipment $equipment)
+    {
+        return response()->json([
+            'data' => $equipment->load('category')
+        ]);
+    }
+
+    public function update(UpdateEquipmentRequest $request, Equipment $equipment)
+    {
+        $updated = $this->equipmentService->update($equipment, $request->validated());
+
+        return response()->json([
+            'message' => 'Peralatan berhasil diperbarui.',
+            'data' => $updated
+        ]);
+    }
+
+    public function destroy(Equipment $equipment)
+    {
+        $this->equipmentService->delete($equipment);
+
+        return response()->json([
+            'message' => 'Peralatan berhasil dihapus.'
+        ]);
+    }
+}
