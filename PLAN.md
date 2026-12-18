@@ -119,12 +119,12 @@ Legenda:
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | README lengkap | ✅ | Instalasi, akun uji, API, test, troubleshooting. |
-| 2 | Perubahan sudah di-commit | ⚠️ | Commit lama: `7321991` (fitur) dan `2cfc2ed` (dokumentasi). Perubahan QC round 2 belum di-commit (tanpa push). |
+| 2 | Perubahan sudah di-commit | ✅ | Commit QC round 2: `597b4e6` (fix) dan `46648e8` (docs). Working tree bersih; belum di-push. |
 | 3 | Format kode konsisten | ✅ | `vendor/bin/pint --test` lulus. |
 | 4 | CI berjalan | ✅ | `.github/workflows/tests.yml` (test + Pint). Belum dieksekusi di GitHub sampai di-push. |
 | 5 | Live demo | ✅ | Ditutup: deployment tidak diminta. CI/CD sudah ada sebagai inisiatif tambahan (`.github/workflows`). |
 | 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` + `docs/qa/screenshots/round2/` (desktop, error, empty, mobile 390 simulasi). |
-| 7 | Video demo singkat | ⚠️ | Sampel video bisu otomatis tersedia: `docs/qa/record-demo.cjs` → `docs/qa/video/demo-955559.webm` (32,9 dtk) dan `demo-mobile-955559.webm` (5,2 dtk). Narasi dan rekaman final butuh manusia; skrip di `docs/demo-script.md`. |
+| 7 | Video demo singkat | ⚠️ | Sampel video bisu otomatis tersedia: `docs/qa/record-demo.cjs` → `docs/qa/video/demo-955559.webm` (32,9 dtk) dan `demo-mobile-955559.webm` (5,2 dtk). Sisa: review sampel, narasi manusia, rekaman layar bila Network tab perlu terlihat, mux audio (butuh ffmpeg lengkap/editor), unggah dan tautkan di README. |
 | 8 | Seeder idempotent | ✅ | `firstOrCreate`; dijalankan dua kali tanpa error. |
 | 9 | Validasi berbahasa Indonesia | ✅ | `lang/id/validation.php`; `APP_LOCALE=id`. |
 | 10 | Hardening keamanan | ✅ | Throttle login 5/menit, expiry token 7 hari (`SANCTUM_EXPIRATION`), CSP + security headers, pesan API Indonesia; lihat `docs/qa/qc-report-round2.md`. |
@@ -561,7 +561,7 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 
 - `php artisan test`: **28 test / 134 assertion lulus**.
 - `vendor/bin/pint --test`: lulus.
-- `git status`: ada perubahan QC round 2 yang belum di-commit (tanpa commit/push). Commit sebelumnya: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
+- `git status`: bersih. Commit QC round 2: `597b4e6` (fix) dan `46648e8` (docs); belum di-push. Commit sebelumnya: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
 - CI: `.github/workflows/tests.yml` tersedia, belum dieksekusi di GitHub.
 - `.env` lokal memakai MySQL dan `APP_LOCALE=id`; `.env` tidak di-commit.
 - Seeder idempotent (`firstOrCreate`).
@@ -598,7 +598,7 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 | Tampilan desktop | Selesai | Screenshot admin/viewer |
 | Tampilan ponsel | Sebagian | Video viewport 390px via Playwright; device/touch asli perlu manusia |
 | CI | Selesai (file) | Belum dijalankan di GitHub |
-| Format kode & commit | Sebagian | Pint lulus; perubahan QC round 2 belum di-commit |
+| Format kode & commit | Selesai | Pint lulus; QC round 2 di-commit (`597b4e6`, `46648e8`), belum di-push |
 | Video demo | Sampel bisu tersedia | `docs/qa/record-demo.cjs`; narasi final butuh manusia |
 | Live demo | Tidak diperlukan (ditutup) | Deployment bukan scope; CI/CD ekstra sudah ada |
 | Modal konfirmasi & sesi habis | Selesai | Diuji ulang di QC round 2 (batal, konfirmasi, Esc, 401 redirect) |
