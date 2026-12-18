@@ -124,4 +124,33 @@ class CategoryTest extends TestCase
         $this->deleteJson("/api/categories/{$category->id}")
             ->assertStatus(409);
     }
+
+    public function test_category_with_only_soft_deleted_equipment_cannot_be_deleted(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Elektronik']);
+
+        $equipment = Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'EQ-TRASHED',
+            'name' => 'Laptop Lama',
+            'status' => 'nonaktif',
+        ]);
+        $equipment->delete();
+
+        $this->actingAs($admin)
+            ->delete("/categories/{$category->id}")
+            ->assertRedirect('/categories')
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+        $this->assertSoftDeleted('equipment', ['id' => $equipment->id]);
+
+        Sanctum::actingAs($admin);
+
+        $this->deleteJson("/api/categories/{$category->id}")
+            ->assertStatus(409);
+
+        $this->assertSoftDeleted('equipment', ['id' => $equipment->id]);
+    }
 }

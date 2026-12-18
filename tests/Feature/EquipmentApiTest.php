@@ -228,4 +228,14 @@ class EquipmentApiTest extends TestCase
                 ],
             ]);
     }
+
+    public function test_session_authenticated_user_can_logout_via_api(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson('/api/logout')
+            ->assertStatus(200)
+            ->assertJsonPath('message', 'Logout berhasil');
+    }
 }

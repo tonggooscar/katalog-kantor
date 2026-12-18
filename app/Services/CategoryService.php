@@ -39,10 +39,13 @@ class CategoryService
 
     /**
      * Delete a category only when no equipment is assigned to it.
+     *
+     * Data peralatan yang sudah di-soft-delete tetap dihitung agar cascade
+     * foreign key tidak menghapusnya permanen.
      */
     public function delete(Category $category): bool
     {
-        if ($category->equipments()->exists()) {
+        if ($category->equipments()->withTrashed()->exists()) {
             return false;
         }
 

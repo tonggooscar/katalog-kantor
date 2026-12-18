@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthService
 {
@@ -34,6 +35,11 @@ class AuthService
      */
     public function revokeCurrentToken(?User $user): void
     {
-        $user?->currentAccessToken()?->delete();
+        $token = $user?->currentAccessToken();
+
+        // Login lewat session memakai TransientToken yang tidak punya delete().
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
     }
 }
