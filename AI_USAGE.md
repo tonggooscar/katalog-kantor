@@ -5,7 +5,7 @@ Dokumen ini mencatat bagian mana yang dikerjakan dengan bantuan AI, bagaimana ha
 ## Ringkasan
 
 - **Tanggal sesi:** 18 Desember 2026
-- **Lingkungan:** OpenCode (agent SubQ Savant 1.4 Free)
+- **Lingkungan:** OpenCode (agent) + OpenRouter (akses model gratis / free tier)
 - **Tujuan:** audit repo, menyusun plan, implementasi gap, menulis test, QA, dan dokumentasi.
 - **Prinsip:** AI dipakai sebagai co-pilot; setiap perubahan diverifikasi dengan `php artisan test`, `vendor/bin/pint --test`, atau pemeriksaan browser.
 
@@ -48,6 +48,6 @@ Dokumen ini mencatat bagian mana yang dikerjakan dengan bantuan AI, bagaimana ha
 
 | Tanggal | Alat/model | Tugas | Prompt ringkas | Output yang dipakai | Verifikasi |
 |---|---|---|---|---|---|
-| (isi) | (mis. sailresearch free tier) | (isi) | (isi) | (isi) | (isi) |
+| (isi) | (mis. OpenRouter free tier via OpenCode) | (isi) | (isi) | (isi) | (isi) |
 
-> Catatan: akun free tier bisa memiliki batas konteks/rate limit. Pecah tugas menjadi bagian kecil, jangan menempelkan secret, dan selalu verifikasi output.
+> Catatan: akses model gratis lewat OpenRouter di OpenCode bisa memiliki batas konteks/rate limit. Pecah tugas menjadi bagian kecil, jangan menempelkan secret, dan selalu verifikasi output.

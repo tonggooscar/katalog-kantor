@@ -487,9 +487,9 @@ Total realistis: **12–15 jam kerja**. Jika waktu <8 jam, kerjakan P0 saja dan 
 
 ---
 
-## 11. Penggunaan AI — Sailresearch Free Tier
+## 11. Penggunaan AI — OpenCode + OpenRouter (Free Tier)
 
-AI cocok dipakai sebagai **co-pilot**, bukan pengganti verifikasi. Dengan akun free tier, batasi tugas agar tidak kena rate limit/context:
+AI cocok dipakai sebagai **co-pilot**, bukan pengganti verifikasi. Setup yang dipakai: **OpenCode** sebagai agent/harness dan **OpenRouter** sebagai penyedia akses model gratis. Dengan free tier, batasi tugas agar tidak kena rate limit/context:
 
 **Gunakan AI untuk:**
 
@@ -513,7 +513,7 @@ AI cocok dipakai sebagai **co-pilot**, bukan pengganti verifikasi. Dengan akun f
 | 18/12/2026 | Test duplikat kode | “Buat feature test Laravel untuk kode duplikat” | Test API | `php artisan test` |
 | 18/12/2026 | State error daftar | “Buat vanilla JS fetch dengan loading/error/retry” | `equipment-list.js` | Manual offline test |
 
-Cantumkan juga batasan: free tier, model yang dipakai, dan bagian mana yang direview/diubah manusia. Ini justru menunjukkan proses berpikir, bukan kelemahan.
+Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang dipakai, dan bagian mana yang direview/diubah manusia. Ini justru menunjukkan proses berpikir, bukan kelemahan.
 
 ---
 
