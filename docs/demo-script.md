@@ -1,6 +1,6 @@
 # Skrip Video Demo (2-3 menit)
 
-> **Status 18 Des 2026:** persiapan selesai. Rekaman layar dan narasi belum dilakukan (butuh manusia).
+> **Status 18 Des 2026:** persiapan selesai. Skrip perekam otomatis tersedia di `docs/qa/record-demo.cjs` (lihat `docs/qa/video-recording.md`); narasi dan rekaman final tetap butuh manusia.
 
 Dipersiapkan untuk T18. Bagian rekaman layar dan narasi tetap dilakukan manusia.
 

@@ -117,7 +117,7 @@ php artisan test
 vendor/bin/pint --test
 ```
 
-Baseline branch ini: **20 test lulus**.
+Baseline branch ini: **28 test lulus**.
 
 Cakupan:
 
@@ -132,6 +132,18 @@ Uji manual branch ini:
 4. Tambah, ubah, dan hapus kategori.
 5. Login viewer: tidak ada tombol tulis; buka `/equipments/create` langsung -> pesan akses ditolak.
 6. Logout -> kembali ke login dan token terhapus.
+
+## Tool QA global di mesin ini
+
+Tool berikut terpasang **global di komputer** (bukan dependensi proyek). Jangan menambahkannya ke `composer.json` atau membuat `package.json` proyek hanya untuk itu.
+
+- **Playwright 1.66.1** (`playwright.cmd`) + Chromium Playwright.
+- **Chrome DevTools MCP 1.17.0** (`chrome-devtools-mcp.cmd`), memakai Chrome stable di `C:\Program Files\Google\Chrome\Application\chrome.exe`.
+- **PowerShell 5.1**: execution policy `CurrentUser` = `RemoteSigned` (18 Des 2026). Shim `.ps1` global npm (`npm`, `npx`, `playwright`, `chrome-devtools-mcp`) sudah bisa dipanggil langsung. Varian `.cmd` tetap tersedia sebagai fallback; jika muncul `SecurityError`, cek `Get-ExecutionPolicy -List` lalu pakai `powershell -ExecutionPolicy Bypass` untuk sekali jalan.
+- **Memakai Playwright dari Node:** `$env:NODE_PATH = (npm.cmd root -g)` lalu jalankan skrip `.cjs` dengan `require('playwright')`. ESM tidak menghormati `NODE_PATH`.
+- **Rekam demo:** jalankan server `127.0.0.1:8000`, lalu `$env:NODE_PATH = (npm.cmd root -g); node docs/qa/record-demo.cjs`. Hasil WebM ada di `docs/qa/video/`; hentikan server setelah selesai dan bersihkan data `DEMO-*`.
+- **Browser smoke test:** dengan server hidup, `$env:NODE_PATH = (npm root -g); node docs/qa/browser-smoke.cjs` (exit 0 = lulus). Untuk uji responsif: buka `docs/qa/screenshots/round2/responsive/` atau jalankan ulang skrip viewport di `docs/qa/video-recording.md`.
+- Panduan lengkap, konfigurasi MCP, dan batasan: `docs/qa/video-recording.md`.
 
 ## Larangan
 

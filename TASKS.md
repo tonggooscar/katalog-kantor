@@ -20,7 +20,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 6. Laporkan: file yang diubah, command yang dijalankan, hasil test, dan sisa risiko.
 
 **Baseline awal:** 17 test / 89 assertion.
-**Status 18 Des 2026:** 23 test / 126 assertion lulus; 18 dari 19 task selesai. T19 (live demo) ditutup karena tidak diminta; T18 (video) opsional dan butuh manusia.
+**Status 18 Des 2026:** 28 test / 134 assertion lulus; 18 dari 19 task selesai. T19 (live demo) ditutup karena tidak diminta; T18 (video) opsional dan butuh manusia.
 
 ---
 
@@ -640,7 +640,7 @@ Acceptance criteria lama tidak berlaku. Tidak ada sisa pekerjaan deploy untuk ta
 
 ### P1 - kualitas
 
-- [x] T06 test tambahan (23 test total)
+- [x] T06 test tambahan (28 test total)
 - [x] T07 lokalisasi (`lang/id`, `APP_LOCALE=id`)
 - [x] T08 seeder idempotent
 - [x] T09 Pint

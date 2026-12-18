@@ -3,11 +3,13 @@
 > Dokumen ini adalah satu-satunya plan kerja untuk menyelesaikan, menguji, dan memoles aplikasi katalog peralatan kantor.
 >
 > - **Status audit awal:** 18 Desember 2026
-> - **Status terbaru:** 18 Desember 2026 - seluruh P0/P1 selesai; lihat §15
+> - **Status terbaru:** 18 Desember 2026 - seluruh P0/P1 selesai, QC round 2 tuntas, tooling demo Playwright + Chrome DevTools MCP tersedia; lihat §15
 > - **Repo:** `C:\wamp64\www\katalog-kantor`
 > - **Stack:** Laravel 13, PHP 8.3, Laravel Sanctum, SQLite/MySQL, Blade + Bootstrap lokal
-> - **Bukti otomatis terbaru:** `php artisan test` → **23 test lulus, 126 assertion**; `vendor/bin/pint --test` lulus
+> - **Bukti otomatis terbaru:** `php artisan test` → **28 test lulus, 134 assertion**; `vendor/bin/pint --test` lulus
 > - **Temuan utama:** halaman daftar belum mengambil data lewat HTTP ke REST API. **Sudah diperbaiki** pada 18 Desember 2026 (§6.1, T01-T04 di `TASKS.md`).
+>
+> **Koreksi QC round 2 (18 Des 2026):** sebagian catatan di dokumen ini berasal dari sesi branch `feat/api-single-endpoint`. Branch `feat/api-full-consumption` saat ini memakai **bearer token stateless** (tanpa `statefulApi()`) dan hasil test terbaru adalah **28 test / 134 assertion**. Rujukan terkini: `docs/qa/qc-report-round2.md`.
 
 ---
 
@@ -90,16 +92,16 @@ Legenda:
 | 19 | State data kosong | ✅ | Empty state dirender JS; diuji dengan filter tanpa hasil (`empty-state.png`). |
 | 20 | State gagal memuat data | ✅ | Error state + pesan koneksi + tombol retry; diuji dengan fetch gagal (`error-state.png`). |
 | 21 | Konfirmasi sebelum menghapus | ✅ | Modal Bootstrap `#confirmDialog`; dipakai ulang oleh tombol hapus. |
-| 22 | Tampilan menarik, rapi, responsif | ⚠️ | Desktop terverifikasi visual; kartu mobile diverifikasi via simulasi media query. Spot-check device mode oleh manusia masih disarankan (`docs/qa/responsive.md`). |
+| 22 | Tampilan menarik, rapi, responsif | ✅ | Diuji otomatis di viewport 360, 390, 768, dan 1440 (tanpa overflow; modal muat di ponsel) plus emulasi iPhone 13 Chromium. Spot-check device fisik/Safari tetap disarankan (`docs/qa/responsive.md`). |
 | 23 | Mudah digunakan | ✅ | Navigasi jelas, form label, error inline, modal konfirmasi. |
-| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 23 test lulus. |
+| 24 | Scope tambahan tidak mengganggu | ✅ | CRUD kategori, detail, dan filter dipertahankan; 28 test lulus. |
 
 ### 4.2 Pengujian & QA
 
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | Tiga test otomatis wajib tersedia | ✅ | Viewer tidak bisa mengubah, kode duplikat ditolak, update tanpa ganti kode berhasil. |
-| 2 | Seluruh test lulus | ✅ | 23 test, 126 assertion. |
+| 2 | Seluruh test lulus | ✅ | 28 test, 134 assertion. |
 | 3 | Test viewer ditolak di backend | ✅ | API: create/update/delete 403; Web: create/edit/update/delete 403. |
 | 4 | Test kode duplikat ditolak | ✅ | API create 422 + `assertJsonValidationErrors(['code'])`. |
 | 5 | Test update tanpa mengganti kode berhasil | ✅ | API dan web. |
@@ -108,24 +110,24 @@ Legenda:
 | 8 | Test update ke kode milik peralatan lain ditolak | ✅ | `EquipmentApiTest::test_update_to_code_owned_by_another_equipment_is_rejected`. |
 | 9 | Uji CRUD manual seluruh fungsi | ✅ | `docs/qa/manual-crud.md`: 28 pemeriksaan HTTP lulus. |
 | 10 | Cek tampilan desktop | ✅ | Screenshot di `docs/qa/screenshots/` (`desktop-admin.png`, `desktop-viewer.png`). |
-| 11 | Cek tampilan ponsel | ⚠️ | Kartu mobile diverifikasi via simulasi media query (`mobile-preview.png`); device mode asli belum diuji agent. |
+| 11 | Cek tampilan ponsel | ✅ | Viewport 390px direkam via Playwright; emulasi iPhone 13 (viewport, touch, DPR, UA) di Chromium lulus tanpa overflow. Batas: device fisik/Safari belum. |
 | 12 | Cek state loading/error/empty secara manual | ✅ | Empty dan error diuji di browser; loading teramati saat fetch berjalan. |
-| 13 | Cek aksesibilitas dasar (keyboard, focus, label) | ⚠️ | `aria-live`, label, dan modal keyboard sudah ada; audit formal belum dilakukan. |
+| 13 | Cek aksesibilitas dasar (keyboard, focus, label) | ✅ | Lighthouse `/equipments` Accessibility 100; `aria-live`, `aria-busy`, label, dan Esc modal diuji di browser. Audit WCAG formal tetap opsional. |
 
 ### 4.3 Kualitas & Presentasi
 
 | # | Item | Status | Bukti / Catatan |
 |---|---|---|---|
 | 1 | README lengkap | ✅ | Instalasi, akun uji, API, test, troubleshooting. |
-| 2 | Perubahan sudah di-commit | ✅ | Dua commit: `7321991` (fitur) dan `2cfc2ed` (dokumentasi); working tree bersih. |
+| 2 | Perubahan sudah di-commit | ⚠️ | Commit lama: `7321991` (fitur) dan `2cfc2ed` (dokumentasi). Perubahan QC round 2 belum di-commit (tanpa push). |
 | 3 | Format kode konsisten | ✅ | `vendor/bin/pint --test` lulus. |
 | 4 | CI berjalan | ✅ | `.github/workflows/tests.yml` (test + Pint). Belum dieksekusi di GitHub sampai di-push. |
 | 5 | Live demo | ✅ | Ditutup: deployment tidak diminta. CI/CD sudah ada sebagai inisiatif tambahan (`.github/workflows`). |
-| 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` (mobile berupa simulasi). |
-| 7 | Video demo singkat | ❌ | Belum ada; skrip siap di `docs/demo-script.md`. |
+| 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` + `docs/qa/screenshots/round2/` (desktop, error, empty, mobile 390 simulasi). |
+| 7 | Video demo singkat | ⚠️ | Sampel video bisu otomatis tersedia: `docs/qa/record-demo.cjs` → `docs/qa/video/demo-955559.webm` (32,9 dtk) dan `demo-mobile-955559.webm` (5,2 dtk). Narasi dan rekaman final butuh manusia; skrip di `docs/demo-script.md`. |
 | 8 | Seeder idempotent | ✅ | `firstOrCreate`; dijalankan dua kali tanpa error. |
 | 9 | Validasi berbahasa Indonesia | ✅ | `lang/id/validation.php`; `APP_LOCALE=id`. |
-| 10 | Hardening keamanan | ✅ | Throttle login web/API (5/menit) ditambahkan; expiry token tetap opsional. |
+| 10 | Hardening keamanan | ✅ | Throttle login 5/menit, expiry token 7 hari (`SANCTUM_EXPIRATION`), CSP + security headers, pesan API Indonesia; lihat `docs/qa/qc-report-round2.md`. |
 | 11 | Dokumentasi API (OpenAPI/Postman) | ✅ | `docs/api/katalog.postman_collection.json`. |
 | 12 | Traceability requirement → kode → test | ✅ | Tabel di `README.md`. |
 | 13 | Catatan penggunaan AI | ✅ | `AI_USAGE.md` di root repo. |
@@ -218,14 +220,14 @@ Cookie: <session>
 
 **Acceptance criteria:**
 
-- [ ] Network tab menunjukkan request `GET /api/equipments` saat halaman daftar dibuka.
-- [ ] Tidak ada baris peralatan yang di-render server-side di HTML awal.
-- [ ] Data dari API tampil lengkap: kode, nama, kategori, status, waktu update.
-- [ ] Viewer tidak melihat tombol tambah/edit/hapus; admin melihatnya.
-- [ ] 401 mengarah ke login; 500/offline menampilkan state gagal + retry.
-- [ ] Data kosong menampilkan empty state yang sesuai.
-- [ ] Tidak ada error console; tidak ada XSS saat nama peralatan berisi karakter HTML.
-- [ ] `php artisan test` tetap lulus.
+- [x] Network tab menunjukkan request `GET /api/equipments` saat halaman daftar dibuka.
+- [x] Tidak ada baris peralatan yang di-render server-side di HTML awal.
+- [x] Data dari API tampil lengkap: kode, nama, kategori, status, waktu update.
+- [x] Viewer tidak melihat tombol tambah/edit/hapus; admin melihatnya.
+- [x] 401 mengarah ke login; 500/offline menampilkan state gagal + retry.
+- [x] Data kosong menampilkan empty state yang sesuai.
+- [x] Tidak ada error console; tidak ada XSS saat nama peralatan berisi karakter HTML.
+- [x] `php artisan test` tetap lulus.
 
 > **Gotcha:** Jika `statefulApi()` belum diaktifkan, request fetch dari halaman yang sudah login bisa 401. Ini tidak tertangkap test API karena test memakai `Sanctum::actingAs`. Uji manual lewat browser wajib.
 
@@ -243,11 +245,11 @@ Desain state di halaman daftar:
 
 **Acceptance criteria:**
 
-- [ ] Saat request lambat, loading terlihat dan tabel lama tidak menumpuk.
-- [ ] Saat server dimatikan/DevTools offline, state error muncul, bukan halaman kosong.
-- [ ] Tombol retry benar-benar memuat ulang data.
-- [ ] State empty dan error tidak saling tumpang tindih.
-- [ ] Pesan status dibacakan screen reader (`aria-live`).
+- [x] Saat request lambat, loading terlihat dan tabel lama tidak menumpuk.
+- [x] Saat server dimatikan/DevTools offline, state error muncul, bukan halaman kosong.
+- [x] Tombol retry benar-benar memuat ulang data.
+- [x] State empty dan error tidak saling tumpang tindih.
+- [x] Pesan status dibacakan screen reader (`aria-live`).
 
 ### 6.3 P0-3 — Samakan definisi kode unik dengan requirement
 
@@ -353,14 +355,14 @@ vendor/bin/pint --test
 | 7 | Tambah kode duplikat | Pakai kode yang sudah ada → simpan | Ditolak; pesan “kode sudah dipakai” | [x] QA + test |
 | 8 | Ubah tanpa ganti kode | Edit nama/kategori/status, kode tetap → simpan | Berhasil; tidak ada error unik | [x] QA |
 | 9 | Ubah ke kode milik data lain | Ganti kode menjadi kode peralatan lain → simpan | Ditolak 422/error validasi | [x] test |
-| 10 | Hapus — batal | Klik hapus → modal → Batal | Data tetap ada | [ ] modal belum diuji ulang |
+| 10 | Hapus — batal | Klik hapus → modal → Batal | Data tetap ada | [x] browser QC round 2 |
 | 11 | Hapus — konfirmasi | Klik hapus → modal → Hapus | Data hilang dari daftar; pesan sukses | [x] QA lewat HTTP; modal belum diuji ulang |
 | 12 | Viewer daftar | Login viewer | Data terlihat; tidak ada tombol tambah/edit/hapus | [x] QA + browser |
 | 13 | Viewer paksa URL | Buka `/equipments/create` dan `/equipments/{id}/edit` | 403 | [x] QA + browser |
 | 14 | Viewer paksa backend | POST/PUT/DELETE ke route web/API | 403; data tidak berubah | [x] QA |
 | 15 | Empty state | Kosongkan data (DB fresh) lalu buka daftar | Pesan “Belum ada peralatan” + CTA sesuai role | [x] browser (filter tanpa hasil) |
 | 16 | Load failure | Matikan server atau DevTools offline, buka/retry daftar | State gagal + tombol coba lagi | [x] browser (fetch gagal disimulasikan) |
-| 17 | Sesi habis | Hapus cookie/expire session lalu buka daftar | Diarahkan ke login, bukan data kosong | [ ] belum diuji |
+| 17 | Sesi habis | Hapus cookie/expire session lalu buka daftar | Diarahkan ke login, bukan data kosong | [x] browser QC round 2 (token invalid → /login) |
 | 18 | Logout | Klik keluar | Kembali ke login; route terproteksi tidak bisa diakses | [x] QA |
 
 > Status diisi berdasarkan bukti: `QA` = `docs/qa/manual-crud.ps1`, `test` = feature test, `browser` = uji browser dengan screenshot. Baris tanpa tanda centang belum diuji langsung dan tetap menjadi sisa pekerjaan verifikasi.
@@ -376,26 +378,26 @@ Uji minimal pada viewport:
 
 Yang diperiksa:
 
-- [ ] Tidak ada horizontal scroll halaman; tabel boleh scroll di dalam `.table-responsive`.
-- [ ] Tombol tambah/edit/hapus tetap dapat dijangkau di layar kecil.
-- [ ] Form full-width, label dan error tidak terpotong.
-- [ ] Modal konfirmasi muat di layar ponsel; tombol Batal/Hapus terlihat.
-- [ ] Header/nav tidak pecah atau tumpang tindih.
-- [ ] Teks status dan kode tidak overflow.
-- [ ] Fokus keyboard terlihat; modal bisa ditutup dengan Esc.
-- [ ] Kontras teks cukup; target sentuh tombol memadai.
-- [ ] Tidak ada error console di Chrome/Edge/Firefox.
+- [x] Tidak ada horizontal scroll halaman; tabel boleh scroll di dalam `.table-responsive`. (360/390/768/1440)
+- [x] Tombol tambah/edit/hapus tetap dapat dijangkau di layar kecil. (modal 360 muat, tombol terlihat)
+- [ ] Form full-width, label dan error tidak terpotong. (belum diuji di viewport kecil)
+- [x] Modal konfirmasi muat di layar ponsel; tombol Batal/Hapus terlihat. (360 & 390)
+- [x] Header/nav tidak pecah atau tumpang tindih. (lebar header tidak melebihi viewport)
+- [x] Teks status dan kode tidak overflow. (main tanpa overflow)
+- [ ] Fokus keyboard terlihat; modal bisa ditutup dengan Esc. (Esc lulus; indikator fokus belum diaudit)
+- [ ] Kontras teks cukup; target sentuh tombol memadai. (belum diukur)
+- [ ] Tidak ada error console di Chrome/Edge/Firefox. (Chromium bersih; Edge/Firefox belum)
 
 ### 7.5 Bukti yang dikumpulkan
 
-- [ ] Screenshot desktop daftar admin.
-- [ ] Screenshot desktop daftar viewer (tanpa aksi tulis).
-- [ ] Screenshot mobile daftar + form.
-- [ ] Screenshot 403 viewer.
-- [ ] Screenshot 401 API (curl/Postman).
-- [ ] Screenshot state loading, empty, error.
-- [ ] Output `php artisan test`.
-- [ ] Catatan perangkat/browser.
+- [x] Screenshot desktop daftar admin.
+- [x] Screenshot desktop daftar viewer (tanpa aksi tulis).
+- [ ] Screenshot mobile daftar + form. (daftar ada; form belum)
+- [x] Screenshot 403 viewer.
+- [ ] Screenshot 401 API (curl/Postman). (bukti HTTP ada; screenshot belum)
+- [ ] Screenshot state loading, empty, error. (empty & error ada; loading belum)
+- [x] Output `php artisan test`.
+- [x] Catatan perangkat/browser.
 
 ---
 
@@ -476,8 +478,8 @@ Total realistis: **12–15 jam kerja**. Jika waktu <8 jam, kerjakan P0 saja dan 
 - [x] Viewer mendapat 403 di backend untuk semua aksi tulis (web + API).
 - [x] Tiga test wajib lulus; test tambahan penting lulus.
 - [x] CRUD manual lengkap diuji; bukti screenshot/terminal tersimpan.
-- [x] Tampilan desktop diperiksa; ponsel disimulasikan (spot-check device mode disarankan).
-- [ ] Konfirmasi hapus: modal belum diuji ulang di sesi ini (alur hapus lewat HTTP lulus QA).
+- [x] Tampilan desktop dan ponsel diperiksa (360/390/768/1440 + emulasi iPhone 13 Chromium); spot-check device fisik disarankan.
+- [x] Konfirmasi hapus: modal diuji ulang di QC round 2 (batal, konfirmasi, Esc).
 - [x] Pesan validasi/sukses/gagal/empty tampil jelas.
 - [x] `vendor/bin/pint --test` lulus.
 - [x] `git status` bersih; commit history rapi.
@@ -557,22 +559,26 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 
 ## 13. Catatan Teknis Terbaru
 
-- `php artisan test`: **23 test / 126 assertion lulus**.
+- `php artisan test`: **28 test / 134 assertion lulus**.
 - `vendor/bin/pint --test`: lulus.
-- `git status`: bersih. Commit: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
+- `git status`: ada perubahan QC round 2 yang belum di-commit (tanpa commit/push). Commit sebelumnya: `7321991` (fitur) dan `2cfc2ed` (dokumentasi).
 - CI: `.github/workflows/tests.yml` tersedia, belum dieksekusi di GitHub.
 - `.env` lokal memakai MySQL dan `APP_LOCALE=id`; `.env` tidak di-commit.
 - Seeder idempotent (`firstOrCreate`).
-- API memakai `statefulApi()`; fetch dari halaman Blade memakai session (terverifikasi di browser).
+- API memakai bearer token stateless (`statefulApi()` tidak dipakai) di branch full-consumption; fetch dari halaman Blade mengirim `Authorization: Bearer` dari `sessionStorage` (terverifikasi di browser).
 - Unique index `equipment.code` aktif; soft delete dipertahankan.
 - Login dibatasi 5 percobaan per menit.
-- Sisa verifikasi: video demo (opsional), spot-check mobile di device mode, uji modal konfirmasi hapus, dan uji sesi habis.
+- QC round 2 (18 Des 2026): 28 test / 134 assertion, Pint lulus, 8 file JS valid; laporan di `docs/qa/qc-report-round2.md`.
+- Tooling global mesin: Playwright 1.66.1 + Chromium dan Chrome DevTools MCP 1.17.0; execution policy PowerShell `CurrentUser` = `RemoteSigned`. Panduan: `docs/qa/video-recording.md`.
+- Browser smoke: `docs/qa/browser-smoke.cjs` (16 pemeriksaan Playwright, exit 0/1) lulus.
+- Responsif: viewport 360/390/768/1440 + emulasi iPhone 13 Chromium lulus tanpa overflow; screenshot di `docs/qa/screenshots/round2/responsive/`.
+- Sisa verifikasi: narasi/rekaman final video demo, spot-check mobile di device asli, pagination API (keputusan produk), dan test JS otomatis (butuh persetujuan dependensi).
 
 ---
 
 ## 14. Penutup
 
-Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: rekam video demo (opsional) dan spot-check visual di ponsel.
+Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: narasi video demo (sampel rekaman otomatis sudah tersedia) dan spot-check visual di ponsel.
 
 ---
 
@@ -582,19 +588,21 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 |---|---|---|
 | API-driven daftar peralatan | Selesai | `equipment-list.js`, Network tab 200, `PLAN.md` §4.1 |
 | State loading/empty/error/retry/401 | Selesai | Screenshot `docs/qa/screenshots/` |
-| Kode unik + unique index | Selesai | Migration restore, 23 test lulus |
+| Kode unik + unique index | Selesai | Migration restore, 28 test lulus |
 | Pembatasan viewer di backend | Selesai | Test 403 web/API + browser |
 | Audit endpoint Equipment/Category | Selesai | `docs/qa/api-endpoints.md` (43 pemeriksaan, 2 bug diperbaiki) |
 | Kategori via seeder | Selesai | `DatabaseSeeder` idempotent |
 | Validasi & pesan Indonesia | Selesai | `lang/id`, `APP_LOCALE=id` |
-| Test otomatis | Selesai | 23 test / 126 assertion |
+| Test otomatis | Selesai | 28 test / 134 assertion |
 | Uji CRUD HTTP | Selesai | 28 pemeriksaan lulus |
 | Tampilan desktop | Selesai | Screenshot admin/viewer |
-| Tampilan ponsel | Sebagian | Simulasi media query; device mode perlu manusia |
+| Tampilan ponsel | Sebagian | Video viewport 390px via Playwright; device/touch asli perlu manusia |
 | CI | Selesai (file) | Belum dijalankan di GitHub |
-| Format kode & commit | Selesai | Pint lulus, tree bersih |
-| Video demo | Belum | Skrip siap di `docs/demo-script.md` |
+| Format kode & commit | Sebagian | Pint lulus; perubahan QC round 2 belum di-commit |
+| Video demo | Sampel bisu tersedia | `docs/qa/record-demo.cjs`; narasi final butuh manusia |
 | Live demo | Tidak diperlukan (ditutup) | Deployment bukan scope; CI/CD ekstra sudah ada |
-| Modal konfirmasi & sesi habis | Belum diuji ulang | Ditandai di §10 |
+| Modal konfirmasi & sesi habis | Selesai | Diuji ulang di QC round 2 (batal, konfirmasi, Esc, 401 redirect) |
+| Tool QA global | Selesai | Playwright 1.66.1, Chrome DevTools MCP 1.17.0, `RemoteSigned` |
+| QC round 2 | Selesai | 28 test / 134 assertion; `docs/qa/qc-report-round2.md` |
 
 Detail per task dan cara menjalankannya ada di `TASKS.md`.

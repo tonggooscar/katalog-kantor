@@ -41,7 +41,9 @@ Tidak ada endpoint `GET /api/categories/{id}` (show). Ini bukan bug karena dafta
 
 ## Endpoint web yang memakai controller terkait
 
-### `Web\EquipmentController`
+### `Web\EquipmentController` (branch single-endpoint - historis)
+
+> Tabel web di bawah menggambarkan branch lama. Di `feat/api-full-consumption` tidak ada route tulis web; halaman form adalah shell publik dan pembatasan viewer terjadi di API.
 
 | Method | Endpoint | Akses | Status diuji |
 |---|---|---|---|
@@ -53,7 +55,7 @@ Tidak ada endpoint `GET /api/categories/{id}` (show). Ini bukan bug karena dafta
 | PUT | `/equipments/{equipment}` | Admin | 302 (diuji di `manual-crud.md`) |
 | DELETE | `/equipments/{equipment}` | Admin | 302 (diuji di `manual-crud.md`) |
 
-### `Web\CategoryController`
+### `Web\CategoryController` (branch single-endpoint - historis)
 
 | Method | Endpoint | Akses | Status diuji |
 |---|---|---|---|
@@ -109,4 +111,4 @@ Ini bertentangan dengan tujuan soft delete (menjaga jejak audit).
 - Semua endpoint Equipment dan Category merespons dengan status HTTP yang sesuai; tidak ada endpoint yang diam tanpa respons.
 - Pembatasan akses tulis berfungsi di backend untuk viewer (403) di web maupun API.
 - Validasi mengembalikan 422, data yang tidak ada 404, kategori terpakai 409.
-- Setelah perbaikan: **23 test / 126 assertion lulus** dan tidak ada temuan terbuka dari audit ini.
+- Setelah perbaikan saat audit branch single-endpoint: **23 test / 126 assertion lulus**. Kondisi branch `feat/api-full-consumption` saat ini: **28 test / 134 assertion** (lihat `qc-report-round2.md`).
