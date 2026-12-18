@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\User;
+use App\Services\EquipmentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -17,7 +19,92 @@ class EquipmentApiTest extends TestCase
     public function test_unauthenticated_user_gets_401(): void
     {
         $this->getJson('/api/equipments')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Sesi tidak valid atau sudah berakhir. Silakan login.');
+    }
+
+    public function test_missing_resource_returns_indonesian_404_message(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/equipments/999999')
+            ->assertStatus(404)
+            ->assertJsonPath('message', 'Data tidak ditemukan.');
+    }
+
+    public function test_index_rejects_invalid_filters(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/equipments?status=rusak')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['status']);
+
+        $this->getJson('/api/equipments?category_id=abc')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category_id']);
+
+        $this->getJson('/api/equipments?category_id=999999')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category_id']);
+    }
+
+    public function test_api_login_is_rate_limited(): void
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->postJson('/api/login', [
+                'email' => 'tidak-ada@kantor.com',
+                'password' => 'salah',
+            ])->assertStatus(401);
+        }
+
+        $this->postJson('/api/login', [
+            'email' => 'tidak-ada@kantor.com',
+            'password' => 'salah',
+        ])->assertStatus(429)
+            ->assertJsonPath('message', 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.');
+    }
+
+    public function test_service_maps_unique_code_violation_to_validation_error(): void
+    {
+        $category = Category::create(['name' => 'Elektronik']);
+
+        Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'EQ-RACE',
+            'name' => 'Laptop',
+            'status' => 'aktif',
+        ]);
+
+        try {
+            app(EquipmentService::class)->create([
+                'category_id' => $category->id,
+                'code' => 'EQ-RACE',
+                'name' => 'Scanner',
+                'status' => 'aktif',
+            ]);
+            $this->fail('ValidationException tidak dilempar untuk kode duplikat.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('code', $exception->errors());
+        }
+    }
+
+    public function test_api_token_expires_after_configured_lifetime(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test')->plainTextToken;
+
+        $this->travel(8)->days();
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->getJson('/api/equipments')
             ->assertStatus(401);
+
+        $this->travelBack();
     }
 
     public function test_admin_can_create_and_update_equipment_with_same_code(): void

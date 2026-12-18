@@ -63,7 +63,6 @@
     </div>
 </div>
 
-<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/api.js') }}"></script>
 <script src="{{ asset('js/katalog.js') }}"></script>

@@ -15,9 +15,19 @@ class EquipmentController extends Controller
 
     public function index(Request $request)
     {
-        $search = $request->string('search')->trim()->toString() ?: null;
-        $categoryId = $request->filled('category_id') ? $request->integer('category_id') : null;
-        $status = $request->string('status')->trim()->toString() ?: null;
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'status' => ['nullable', 'in:aktif,nonaktif'],
+        ], [], [
+            'category_id' => 'kategori',
+            'status' => 'status',
+        ]);
+
+        $search = isset($validated['search']) ? trim($validated['search']) : null;
+        $search = $search === '' ? null : $search;
+        $categoryId = isset($validated['category_id']) ? (int) $validated['category_id'] : null;
+        $status = $validated['status'] ?? null;
 
         return response()->json([
             'data' => $this->equipmentService->getAll($search, $categoryId, $status),

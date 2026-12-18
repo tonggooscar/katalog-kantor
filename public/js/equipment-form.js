@@ -11,7 +11,20 @@
     var equipmentId = form.getAttribute('data-equipment-id') || '';
     var categorySelect = form.querySelector('[data-field="category_id"]');
     var formError = document.querySelector('[data-form-error]');
+    var loading = document.querySelector('[data-form-loading]');
     var submit = form.querySelector('button[type="submit"]');
+
+    function setBusy(busy) {
+        if (submit) {
+            submit.disabled = busy;
+        }
+
+        form.setAttribute('aria-busy', busy ? 'true' : 'false');
+
+        if (loading) {
+            loading.hidden = !busy;
+        }
+    }
 
     function field(name) {
         return form.querySelector('[data-field="' + name + '"]');
@@ -40,6 +53,7 @@
     }
 
     function showForbidden() {
+        setBusy(false);
         if (submit) {
             submit.disabled = true;
         }
@@ -71,6 +85,18 @@
             return;
         }
 
+        if (error.status === 404) {
+            if (submit) {
+                submit.disabled = true;
+            }
+
+            if (formError) {
+                formError.textContent = 'Peralatan tidak ditemukan.';
+                formError.hidden = false;
+            }
+            return;
+        }
+
         if (error.status === 422 && error.errors) {
             Object.keys(error.errors).forEach(function (key) {
                 var message = error.errors[key][0];
@@ -96,6 +122,8 @@
         }
     }
 
+    setBusy(true);
+
     api.requireUser().then(function (user) {
         if (user.role !== 'admin') {
             showForbidden();
@@ -106,8 +134,13 @@
             if (mode === 'edit') {
                 return loadEquipment();
             }
+        }).then(function () {
+            setBusy(false);
         });
-    }).catch(showError);
+    }).catch(function (error) {
+        setBusy(false);
+        showError(error);
+    });
 
     form.addEventListener('submit', function (event) {
         event.preventDefault();

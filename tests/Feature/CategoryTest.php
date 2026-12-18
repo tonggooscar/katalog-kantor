@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\User;
+use App\Services\CategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -80,6 +82,39 @@ class CategoryTest extends TestCase
         $this->postJson('/api/categories', ['name' => 'Baru'])->assertStatus(403);
         $this->putJson("/api/categories/{$category->id}", ['name' => 'Ubah'])->assertStatus(403);
         $this->deleteJson("/api/categories/{$category->id}")->assertStatus(403);
+    }
+
+    public function test_service_maps_unique_category_violation_to_validation_error(): void
+    {
+        Category::create(['name' => 'Elektronik']);
+
+        try {
+            app(CategoryService::class)->create(['name' => 'Elektronik']);
+            $this->fail('ValidationException tidak dilempar untuk nama kategori duplikat.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('name', $exception->errors());
+        }
+    }
+
+    public function test_category_index_reports_trashed_equipment_count(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Elektronik']);
+
+        $equipment = Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'EQ-TRASHED-COUNT',
+            'name' => 'Laptop Lama',
+            'status' => 'nonaktif',
+        ]);
+        $equipment->delete();
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/categories')
+            ->assertOk()
+            ->assertJsonPath('data.0.equipments_count', 0)
+            ->assertJsonPath('data.0.all_equipments_count', 1);
     }
 
     public function test_category_with_only_soft_deleted_equipment_cannot_be_deleted(): void

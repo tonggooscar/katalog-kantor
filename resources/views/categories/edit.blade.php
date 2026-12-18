@@ -11,6 +11,7 @@
     </div>
 
     <div class="panel panel-narrow-sm">
+        <div class="alert alert-info m-3 mb-0" role="status" data-form-loading>Memuat data kategori...</div>
         <div class="alert alert-danger m-3 mb-0" role="alert" data-form-error hidden></div>
 
         <form data-category-form data-mode="edit" data-category-id="{{ $categoryId }}">

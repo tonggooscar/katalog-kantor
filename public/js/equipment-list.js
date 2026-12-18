@@ -55,6 +55,12 @@
         summary.querySelector('[data-summary-total]').textContent = String(items.length);
         summary.querySelector('[data-summary-active]').textContent = String(active);
         summary.querySelector('[data-summary-inactive]').textContent = String(items.length - active);
+
+        var note = summary.querySelector('[data-summary-note]');
+        if (note) {
+            note.hidden = !hasFilter();
+            note.textContent = hasFilter() ? 'angka mengikuti filter aktif' : '';
+        }
     }
 
     function buildUrl() {
@@ -274,11 +280,28 @@
     api.requireUser()
         .then(function () {
             isAdmin = api.isAdmin();
-            return loadCategories();
+
+            // Filter kategori bersifat opsional: jika gagal dimuat, daftar
+            // peralatan tetap harus tampil.
+            return loadCategories().catch(function () {});
         })
         .then(function () {
             prefillFilter();
             load();
         })
-        .catch(function () {});
+        .catch(function (error) {
+            if (error && error.status === 401) {
+                return;
+            }
+
+            setState('error');
+            if (errorMessage) {
+                errorMessage.textContent = error && error.message
+                    ? error.message
+                    : 'Terjadi kesalahan saat menyiapkan halaman peralatan.';
+            }
+            if (live) {
+                live.textContent = 'Gagal memuat data peralatan.';
+            }
+        });
 })();

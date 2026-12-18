@@ -1,55 +1,80 @@
-(function ($) {
+(function () {
     'use strict';
 
-    $(function () {
+    document.addEventListener('DOMContentLoaded', function () {
         // Tutup alert secara manual.
-        $(document).on('click', '[data-dismiss-alert]', function () {
-            $(this).closest('.alert').fadeOut(120, function () {
-                $(this).remove();
-            });
+        document.addEventListener('click', function (event) {
+            var dismiss = event.target.closest('[data-dismiss-alert]');
+            if (!dismiss) {
+                return;
+            }
+
+            var box = dismiss.closest('.alert');
+            if (box) {
+                box.remove();
+            }
         });
 
         // Alert sukses/info hilang sendiri setelah beberapa detik.
         window.setTimeout(function () {
-            $('.alert[data-autohide]').fadeOut(200, function () {
-                $(this).remove();
+            document.querySelectorAll('.alert[data-autohide]').forEach(function (box) {
+                box.remove();
             });
         }, 6000);
 
-        // Satu dialog konfirmasi dipakai ulang oleh semua tombol hapus.
-        $('#confirmDialog').on('show.bs.modal', function (event) {
-            var $trigger = $(event.relatedTarget);
-            var $dialog = $(this);
+        var dialog = document.getElementById('confirmDialog');
+        if (!dialog) {
+            return;
+        }
 
-            $dialog.find('[data-confirm-label]').text($trigger.attr('data-confirm-label') || 'Data ini');
-            $dialog.find('[data-confirm-text]').text($trigger.attr('data-confirm-text') || 'akan dihapus.');
-            $dialog.data('confirm-url', $trigger.attr('data-confirm-url'));
-            $dialog.data('confirm-method', $trigger.attr('data-confirm-method') || 'DELETE');
-            $dialog.data('confirm-redirect', $trigger.attr('data-confirm-redirect'));
+        // Satu dialog konfirmasi dipakai ulang oleh semua tombol hapus.
+        dialog.addEventListener('show.bs.modal', function (event) {
+            var trigger = event.relatedTarget;
+            if (!trigger) {
+                return;
+            }
+
+            dialog.querySelector('[data-confirm-label]').textContent =
+                trigger.getAttribute('data-confirm-label') || 'Data ini';
+            dialog.querySelector('[data-confirm-text]').textContent =
+                trigger.getAttribute('data-confirm-text') || 'akan dihapus.';
+            dialog.dataset.confirmUrl = trigger.getAttribute('data-confirm-url') || '';
+            dialog.dataset.confirmMethod = trigger.getAttribute('data-confirm-method') || 'DELETE';
+            dialog.dataset.confirmRedirect = trigger.getAttribute('data-confirm-redirect') || '';
         });
 
-        $('#confirmDialog').on('click', '[data-confirm-ok]', function () {
-            var $dialog = $('#confirmDialog');
-            var url = $dialog.data('confirm-url');
+        dialog.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-confirm-ok]');
+            if (!button) {
+                return;
+            }
 
+            var url = dialog.dataset.confirmUrl;
             if (!url || !window.KatalogApi) {
                 return;
             }
 
-            var $button = $(this).prop('disabled', true);
+            button.disabled = true;
 
-            window.KatalogApi.apiFetch(url, { method: $dialog.data('confirm-method') || 'DELETE' })
+            window.KatalogApi.apiFetch(url, { method: dialog.dataset.confirmMethod || 'DELETE' })
                 .then(function () {
                     window.KatalogApi.flash('Data berhasil dihapus.');
-                    var redirect = $dialog.data('confirm-redirect');
-                    if (redirect) {
-                        window.location.replace(redirect);
+                    if (dialog.dataset.confirmRedirect) {
+                        window.location.replace(dialog.dataset.confirmRedirect);
                     } else {
                         window.location.reload();
                     }
                 })
                 .catch(function (error) {
-                    $button.prop('disabled', false);
+                    button.disabled = false;
+
+                    // Tutup modal agar pesan error di halaman tidak tertutup overlay.
+                    if (window.bootstrap && window.bootstrap.Modal) {
+                        var modal = window.bootstrap.Modal.getInstance(dialog);
+                        if (modal) {
+                            modal.hide();
+                        }
+                    }
 
                     var box = document.querySelector('[data-flash]');
                     if (box) {
@@ -63,8 +88,10 @@
                 });
         });
 
-        $('#confirmDialog').on('hidden.bs.modal', function () {
-            $(this).removeData('confirm-url').removeData('confirm-method').removeData('confirm-redirect');
+        dialog.addEventListener('hidden.bs.modal', function () {
+            delete dialog.dataset.confirmUrl;
+            delete dialog.dataset.confirmMethod;
+            delete dialog.dataset.confirmRedirect;
         });
     });
-})(jQuery);
+})();

@@ -16,6 +16,7 @@
         <span><b data-summary-total>0</b> peralatan</span>
         <span><b data-summary-active>0</b> aktif</span>
         <span><b data-summary-inactive>0</b> nonaktif</span>
+        <span class="ms-auto" data-summary-note hidden></span>
     </div>
 
     <form method="GET" action="{{ route('equipments.index') }}" class="panel panel-pad mb-3" data-filter-form>

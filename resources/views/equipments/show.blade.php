@@ -31,7 +31,8 @@
 
         <div class="empty" data-state-error hidden role="alert">
             <strong>Gagal memuat data</strong>
-            <p class="mb-0" data-error-message>Terjadi kesalahan saat mengambil data peralatan.</p>
+            <p class="mb-3" data-error-message>Terjadi kesalahan saat mengambil data peralatan.</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-retry>Coba lagi</button>
         </div>
 
         <div data-state-content hidden>

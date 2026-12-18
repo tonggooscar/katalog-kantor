@@ -34,6 +34,7 @@ class EquipmentWebTest extends TestCase
             ->assertOk()
             ->assertSee('data-equipment-index', false)
             ->assertSee('/api/equipments', false)
+            ->assertDontSee('jquery.min.js', false)
             ->assertDontSee('Monitor Rahasia');
 
         $this->get('/equipments/create')
@@ -43,11 +44,13 @@ class EquipmentWebTest extends TestCase
         $this->get("/equipments/{$equipment->id}")
             ->assertOk()
             ->assertSee('data-equipment-show', false)
+            ->assertSee('data-retry', false)
             ->assertDontSee('Monitor Rahasia');
 
         $this->get("/equipments/{$equipment->id}/edit")
             ->assertOk()
-            ->assertSee('data-equipment-id="'.$equipment->id.'"', false);
+            ->assertSee('data-equipment-id="'.$equipment->id.'"', false)
+            ->assertSee('data-form-loading', false);
     }
 
     public function test_category_pages_are_shells_without_server_side_data(): void
@@ -65,6 +68,23 @@ class EquipmentWebTest extends TestCase
 
         $this->get("/categories/{$category->id}/edit")
             ->assertOk()
-            ->assertSee('data-category-id="'.$category->id.'"', false);
+            ->assertSee('data-category-id="'.$category->id.'"', false)
+            ->assertSee('data-form-loading', false);
+    }
+
+    public function test_security_headers_are_sent(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        $csp = $response->headers->get('Content-Security-Policy');
+
+        $this->assertNotNull($csp);
+        $this->assertStringContainsString("script-src 'self'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
     }
 }

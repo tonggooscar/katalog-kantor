@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
 
 class CategoryService
 {
@@ -13,18 +15,33 @@ class CategoryService
     public function getAllWithEquipmentCount(): Collection
     {
         return Category::withCount('equipments')
+            // Jumlah termasuk data soft-deleted, dipakai UI untuk menentukan
+            // apakah kategori benar-benar bisa dihapus (sama dengan aturan delete()).
+            ->withCount(['equipments as all_equipments_count' => fn ($query) => $query->withTrashed()])
             ->orderBy('name')
             ->get();
     }
 
     public function create(array $data): Category
     {
-        return Category::create($data);
+        try {
+            return Category::create($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'name' => 'nama kategori sudah dipakai.',
+            ]);
+        }
     }
 
     public function update(Category $category, array $data): Category
     {
-        $category->update($data);
+        try {
+            $category->update($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'name' => 'nama kategori sudah dipakai.',
+            ]);
+        }
 
         return $category;
     }

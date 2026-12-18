@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Equipment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
 
 class EquipmentService
 {
@@ -18,12 +20,24 @@ class EquipmentService
 
     public function create(array $data): Equipment
     {
-        return Equipment::create($data);
+        try {
+            return Equipment::create($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'code' => 'kode peralatan sudah dipakai.',
+            ]);
+        }
     }
 
     public function update(Equipment $equipment, array $data): Equipment
     {
-        $equipment->update($data);
+        try {
+            $equipment->update($data);
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'code' => 'kode peralatan sudah dipakai.',
+            ]);
+        }
 
         return $equipment->fresh('category');
     }

@@ -67,7 +67,13 @@
             edit.textContent = 'Edit';
             wrap.appendChild(edit);
 
-            if (!item.equipments_count) {
+            // `all_equipments_count` mencakup peralatan soft-deleted, sama
+            // dengan aturan hapus di backend. Fallback untuk API lama.
+            var deletableCount = typeof item.all_equipments_count === 'number'
+                ? item.all_equipments_count
+                : item.equipments_count;
+
+            if (!deletableCount) {
                 var remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'link-action is-danger';
@@ -137,5 +143,19 @@
             isAdmin = api.isAdmin();
             load();
         })
-        .catch(function () {});
+        .catch(function (error) {
+            if (error && error.status === 401) {
+                return;
+            }
+
+            setState('error');
+            if (errorMessage) {
+                errorMessage.textContent = error && error.message
+                    ? error.message
+                    : 'Terjadi kesalahan saat menyiapkan halaman kategori.';
+            }
+            if (live) {
+                live.textContent = 'Gagal memuat data kategori.';
+            }
+        });
 })();

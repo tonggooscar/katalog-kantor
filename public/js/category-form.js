@@ -11,9 +11,23 @@
     var categoryId = form.getAttribute('data-category-id') || '';
     var nameInput = form.querySelector('[data-field="name"]');
     var formError = document.querySelector('[data-form-error]');
+    var loading = document.querySelector('[data-form-loading]');
     var submit = form.querySelector('button[type="submit"]');
 
+    function setBusy(busy) {
+        if (submit) {
+            submit.disabled = busy;
+        }
+
+        form.setAttribute('aria-busy', busy ? 'true' : 'false');
+
+        if (loading) {
+            loading.hidden = !busy;
+        }
+    }
+
     function showForbidden() {
+        setBusy(false);
         if (submit) {
             submit.disabled = true;
         }
@@ -40,6 +54,18 @@
 
     function showError(error) {
         if (!error || error.status === 401) {
+            return;
+        }
+
+        if (error.status === 404) {
+            if (submit) {
+                submit.disabled = true;
+            }
+
+            if (formError) {
+                formError.textContent = error.message || 'Kategori tidak ditemukan.';
+                formError.hidden = false;
+            }
             return;
         }
 
@@ -83,6 +109,8 @@
         });
     }
 
+    setBusy(true);
+
     api.requireUser().then(function (user) {
         if (user.role !== 'admin') {
             showForbidden();
@@ -92,7 +120,14 @@
         if (mode === 'edit') {
             return loadCategory();
         }
-    }).catch(showError);
+    }).then(function () {
+        if (submit && !submit.disabled) {
+            setBusy(false);
+        }
+    }).catch(function (error) {
+        setBusy(false);
+        showError(error);
+    });
 
     form.addEventListener('submit', function (event) {
         event.preventDefault();
