@@ -21,7 +21,7 @@ Prioritas kerja:
 2. **P0 — Wajib:** samakan definisi “kode unik” dengan requirement dan hilangkan risiko duplikasi di level database.
 3. **P0 — Wajib:** jalankan CRUD manual + cek desktop/ponsel, simpan bukti.
 4. **P1 — Kualitas:** lokalisasi pesan validasi, seeder idempotent, format kode, commit bersih.
-5. **P2 — Pembeda:** CI, live demo, screenshot/video, dokumentasi traceability, dan catatan penggunaan AI.
+5. **P2 - Pembeda:** CI, screenshot/video, dokumentasi traceability, dan catatan penggunaan AI (live demo ditutup).
 
 Target akhir: semua checklist P0 hijau, tiga test wajib lulus, bukti QA manual ada, dan repo siap direview dalam sekali jalan.
 
@@ -120,7 +120,7 @@ Legenda:
 | 2 | Perubahan sudah di-commit | ✅ | Dua commit: `7321991` (fitur) dan `2cfc2ed` (dokumentasi); working tree bersih. |
 | 3 | Format kode konsisten | ✅ | `vendor/bin/pint --test` lulus. |
 | 4 | CI berjalan | ✅ | `.github/workflows/tests.yml` (test + Pint). Belum dieksekusi di GitHub sampai di-push. |
-| 5 | Live demo | ❌ | Belum ada URL demo; panduan siap di `docs/deploy.md`. |
+| 5 | Live demo | ✅ | Ditutup: deployment tidak diminta. CI/CD sudah ada sebagai inisiatif tambahan (`.github/workflows`). |
 | 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` (mobile berupa simulasi). |
 | 7 | Video demo singkat | ❌ | Belum ada; skrip siap di `docs/demo-script.md`. |
 | 8 | Seeder idempotent | ✅ | `firstOrCreate`; dijalankan dua kali tanpa error. |
@@ -145,10 +145,10 @@ Legenda:
 | **P1** | Seeder idempotent (`updateOrCreate`) | Aman dijalankan ulang saat demo | 20 menit |
 | **P1** | `vendor/bin/pint` + commit bersih | Kesan profesional | 30 menit |
 | **P2** | CI GitHub Actions | Menunjukkan disiplin engineering | 45 menit |
-| **P2** | Live demo + screenshot + video | Pembeda terbesar saat screening | 2–3 jam |
+| **P2** | Screenshot + video (live demo ditutup) | Pembeda saat screening tanpa perlu deployment | 1–2 jam |
 | **P2** | README traceability + API collection + AI usage log | Memudahkan reviewer menilai | 1–2 jam |
 
-> **Update 18 Des 2026:** semua item P0 dan P1 selesai. Item P2 yang tersisa hanya video demo dan live demo, keduanya butuh manusia.
+> **Update 18 Des 2026:** semua item P0 dan P1 selesai. Live demo ditutup karena tidak diminta; item P2 yang tersisa hanya video demo (opsional).
 
 ---
 
@@ -407,7 +407,7 @@ Diurutkan dari yang paling berdampak.
 |---|---|---|---|
 | 1 | **Tuntaskan gap API-driven list lebih dulu** | Ini requirement eksplisit; banyak kandidat mungkin hanya server-render. | M |
 | 2 | **Buat README dengan traceability matrix** requirement → file → test | Reviewer bisa menilai dalam <5 menit tanpa menebak. | S |
-| 3 | **Sediakan live demo** (Railway/Render/Fly) + akun demo | Reviewer bisa langsung mencoba tanpa setup lokal. | M |
+| 3 | ~~Sediakan live demo~~ (ditutup) | Tidak diminta; CI/CD sudah ada sebagai inisiatif tambahan. | - |
 | 4 | **Screenshot desktop/mobile + video demo 2–3 menit** | Menunjukkan UI dan alur CRUD secara nyata. | S |
 | 5 | **Test diberi nama sesuai requirement** + test tambahan | Membuktikan tiga skenario wajib secara eksplisit. | S |
 | 6 | **Aktifkan CI** (`php artisan test` + `pint --test`) | Menunjukkan kualitas dijaga otomatis. | S |
@@ -440,7 +440,7 @@ Diurutkan dari yang paling berdampak.
 
 ### 8.2 Demo script 3 menit
 
-1. Buka live demo, login admin.
+1. Buka aplikasi lokal, login admin.
 2. Tunjukkan Network tab: daftar memanggil `GET /api/equipments`.
 3. Tambah peralatan; coba kode duplikat; tunjukkan pesan validasi.
 4. Edit tanpa mengganti kode; simpan berhasil.
@@ -461,7 +461,7 @@ Diurutkan dari yang paling berdampak.
 | Hari 1 sore | Test tambahan + `pint` + commit | 2 jam |
 | Hari 2 pagi | Manual CRUD + desktop/mobile + perbaikan bug | 3 jam |
 | Hari 2 siang | README traceability, screenshot, CI | 2 jam |
-| Hari 2 sore | Live demo + video + AI usage log + buffer | 2–3 jam |
+| Hari 2 sore | Video demo (opsional) + buffer | 1–2 jam |
 
 Total realistis: **12–15 jam kerja**. Jika waktu <8 jam, kerjakan P0 saja dan lewati fitur ekstra.
 
@@ -482,7 +482,7 @@ Total realistis: **12–15 jam kerja**. Jika waktu <8 jam, kerjakan P0 saja dan 
 - [x] `vendor/bin/pint --test` lulus.
 - [x] `git status` bersih; commit history rapi.
 - [x] README diperbarui (cara jalan, akun, API, test, screenshot, traceability).
-- [ ] Live demo (jika ada) memakai build terbaru dan akun demo.
+- [x] Live demo: tidak diperlukan (ditutup; deployment bukan scope).
 - [x] `AI_USAGE.md` diisi jujur.
 
 ---
@@ -550,8 +550,8 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 1. **Kode unik:** diputuskan **Opsi B** - kode unik global, unique index database dipulihkan, soft delete dipertahankan.
 2. **Soft delete:** dipertahankan untuk jejak audit; kode tidak bisa dipakai ulang.
 3. **Fitur ekstra:** CRUD kategori, halaman detail, dan filter dipertahankan karena stabil dan sudah dites.
-4. **Target demo:** belum diputuskan; panduan tersedia di `docs/deploy.md` (Railway/Render/Fly/VPS/k8s).
-5. **Batas waktu:** P0 dan P1 selesai. P2 yang tersisa hanya video demo dan live demo (butuh manusia).
+4. **Target demo:** tidak diperlukan; ditutup. Deployment bukan bagian tugas, dan CI/CD adalah inisiatif tambahan.
+5. **Batas waktu:** P0 dan P1 selesai. Live demo ditutup; video demo tersisa sebagai opsional.
 
 ---
 
@@ -566,13 +566,13 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 - API memakai `statefulApi()`; fetch dari halaman Blade memakai session (terverifikasi di browser).
 - Unique index `equipment.code` aktif; soft delete dipertahankan.
 - Login dibatasi 5 percobaan per menit.
-- Sisa verifikasi: video demo, live demo, spot-check mobile di device mode, uji modal konfirmasi hapus, dan uji sesi habis.
+- Sisa verifikasi: video demo (opsional), spot-check mobile di device mode, uji modal konfirmasi hapus, dan uji sesi habis.
 
 ---
 
 ## 14. Penutup
 
-Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: rekam video demo, deploy live demo, dan spot-check visual di ponsel.
+Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: rekam video demo (opsional) dan spot-check visual di ponsel.
 
 ---
 
@@ -594,7 +594,7 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 | CI | Selesai (file) | Belum dijalankan di GitHub |
 | Format kode & commit | Selesai | Pint lulus, tree bersih |
 | Video demo | Belum | Skrip siap di `docs/demo-script.md` |
-| Live demo | Belum | Panduan siap di `docs/deploy.md` |
+| Live demo | Tidak diperlukan (ditutup) | Deployment bukan scope; CI/CD ekstra sudah ada |
 | Modal konfirmasi & sesi habis | Belum diuji ulang | Ditandai di §10 |
 
 Detail per task dan cara menjalankannya ada di `TASKS.md`.

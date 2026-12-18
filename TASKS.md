@@ -8,7 +8,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 |---|---|
 | `AI-READY` | AI bisa mengerjakan end-to-end; hasil cukup diverifikasi dengan test/command. |
 | `AI+REVIEW` | AI boleh mengerjakan, tetapi hasil visual/keputusan perlu direview manusia. |
-| `HUMAN` | Hanya jika benar-benar butuh akses manusia: rekaman video/narasi dan deployment dengan kredensial. |
+| `HUMAN` | Hanya jika benar-benar butuh akses manusia, misalnya rekaman video/narasi. |
 
 **Aturan kerja untuk AI:**
 
@@ -20,7 +20,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 6. Laporkan: file yang diubah, command yang dijalankan, hasil test, dan sisa risiko.
 
 **Baseline awal:** 17 test / 89 assertion.
-**Status 18 Des 2026:** 23 test / 126 assertion lulus; 17 dari 19 task selesai. T18 (video) dan T19 (live demo) menunggu manusia - persiapannya sudah tersedia di `docs/`.
+**Status 18 Des 2026:** 23 test / 126 assertion lulus; 18 dari 19 task selesai. T19 (live demo) ditutup karena tidak diminta; T18 (video) opsional dan butuh manusia.
 
 ---
 
@@ -35,7 +35,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 | **Batch 5 (P2)** | T11, T12, T13, T14 | `AI-READY` / `AI+REVIEW` | CI, dokumentasi, koleksi API, hardening. |
 | **Batch 6 (P2)** | T15 | `AI+REVIEW` | Layout kartu mobile; perlu cek visual. |
 | **Batch 7 (QA)** | T16, T17 | `AI-READY` / `AI+REVIEW` | AI menjalankan uji HTTP/browser dan menyusun bukti; manusia spot-check visual. |
-| **Batch 7 (Presentasi)** | T18, T19 | `HUMAN` | Rekaman video/narasi dan deployment butuh akses manusia. |
+| **Batch 7 (Presentasi)** | T18, T19 | `HUMAN` / `CLOSED` | T18 rekaman video butuh manusia; T19 ditutup (deployment tidak diminta). |
 
 **Keputusan Batch 2:** strategi kode unik sudah dipilih (Opsi B, lihat T05).
 
@@ -73,7 +73,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 | T16 | `docs/qa/manual-crud.md` - file baru<br>`PLAN.md` §7.3 (REFERENCE) | RUN + NEW docs/qa |
 | T17 | `docs/qa/responsive.md` + folder screenshot<br>`PLAN.md` §7.4 (REFERENCE) | RUN + NEW docs/qa |
 | T18 | Video demo (link di README)<br>`PLAN.md` §8.2 (REFERENCE) | HUMAN (rekaman) |
-| T19 | URL demo + akun demo di README<br>`Dockerfile`, `k8s/` (REFERENCE) | HUMAN (deploy) |
+| T19 | URL demo + akun demo di README<br>`Dockerfile`, `k8s/` (REFERENCE) | CLOSED |
 
 ---
 
@@ -616,19 +616,13 @@ Ikuti skrip demo di `PLAN.md` §8.2: login admin, tunjukkan Network tab, tambah,
 
 ---
 
-### T19 - Live demo
+### T19 - Live demo (DITUTUP)
 
-- **Kesiapan:** `HUMAN` (deploy) + `AI-READY` (persiapan)
-- **Prioritas:** P2
+- **Status:** `CLOSED` - tidak diperlukan.
+- **Alasan:** deployment bukan bagian dari tugas/interview. CI/CD adalah inisiatif tambahan pemilik repo dan sudah tersedia (`.github/workflows`, `Dockerfile`, `k8s/`).
+- **Referensi opsional:** `docs/deploy.md` tetap disimpan jika nanti ingin deploy.
 
-**Pembagian kerja:** AI boleh menyiapkan checklist environment, me-review `Dockerfile`/`k8s/`, menulis panduan deploy, dan menyusun command migrasi + seeder. Eksekusi deploy tetap manusia karena butuh akun, kredensial, dan akses infrastruktur.
-
-**Acceptance criteria:**
-
-- [ ] Deploy ke Railway/Render/Fly/VM dengan database.
-- [ ] `APP_KEY`, koneksi DB, dan seeder dijalankan.
-- [ ] Akun demo tersedia dan password didokumentasikan.
-- [ ] URL demo dicek ulang sebelum submit.
+Acceptance criteria lama tidak berlaku. Tidak ada sisa pekerjaan deploy untuk take-home ini.
 
 ---
 
@@ -660,7 +654,7 @@ Ikuti skrip demo di `PLAN.md` §8.2: login admin, tunjukkan Network tab, tambah,
 - [x] T14 hardening (throttle login)
 - [x] T15 layout mobile kartu
 - [ ] T18 video demo (persiapan selesai: `docs/demo-script.md`; rekaman butuh manusia)
-- [ ] T19 live demo (persiapan selesai: `docs/deploy.md`; deploy butuh kredensial manusia)
+- [x] T19 live demo - ditutup: deployment tidak diminta (CI/CD ekstra sudah ada)
 
 ---
 

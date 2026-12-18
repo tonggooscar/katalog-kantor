@@ -1,8 +1,8 @@
 # Panduan Deploy dan Akun Demo
 
-> **Status 18 Des 2026:** persiapan selesai. Deploy belum dilakukan (butuh akun, kredensial, dan akses infrastruktur).
+> **Status 18 Des 2026:** DITUTUP. Deployment tidak diminta pada tugas ini; CI/CD adalah inisiatif tambahan dan sudah tersedia. Dokumen ini disimpan sebagai panduan opsional.
 
-Dipersiapkan untuk T19. Eksekusi deploy tetap manusia karena butuh akun, kredensial, dan akses infrastruktur.
+Referensi opsional untuk T19 (ditutup). Eksekusi deploy, jika nanti diinginkan, tetap butuh akun, kredensial, dan akses infrastruktur.
 
 ## Opsi target
 

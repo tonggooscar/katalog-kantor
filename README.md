@@ -206,7 +206,7 @@ Catatan: tampilan ponsel diverifikasi dengan menerapkan aturan media query mobil
 - `docs/api/katalog.postman_collection.json` - koleksi Postman (login, 401, CRUD, duplikat, viewer 403).
 - `docs/qa/` - skrip uji HTTP, output mentah, catatan responsif, dan screenshot.
 - `docs/demo-script.md` - skrip dan storyboard video demo.
-- `docs/deploy.md` - checklist deploy dan akun demo.
+- `docs/deploy.md` - panduan deploy opsional (tidak diminta; T19 ditutup).
 - `TASKS.md` - status pekerjaan dan pembagian tugas AI/manusia.
 - `PLAN.md` - rencana lengkap, analisis gap, dan status akhir.
 - `AI_USAGE.md` - catatan penggunaan AI dan verifikasinya.
