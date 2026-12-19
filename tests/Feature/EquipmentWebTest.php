@@ -139,7 +139,7 @@ class EquipmentWebTest extends TestCase
         $this->assertSoftDeleted('equipment', ['id' => $equipment->id]);
     }
 
-    public function test_soft_deleted_code_cannot_be_reused_via_web_form(): void
+    public function test_soft_deleted_code_can_be_reused_via_web_form(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $category = Category::create(['name' => 'Elektronik']);
@@ -159,11 +159,12 @@ class EquipmentWebTest extends TestCase
             'code' => 'BRG-003',
             'name' => 'Laptop Baru',
             'status' => 'aktif',
-        ])->assertSessionHasErrors('code')
+        ])->assertSessionHasNoErrors()
             ->assertRedirect();
 
         $this->assertSoftDeleted('equipment', ['id' => $oldEquipment->id]);
-        $this->assertSame(1, Equipment::withTrashed()->where('code', 'BRG-003')->count());
+        $this->assertSame(2, Equipment::withTrashed()->where('code', 'BRG-003')->count());
+        $this->assertSame(1, Equipment::where('code', 'BRG-003')->count());
     }
 
     public function test_duplicate_code_is_rejected_via_web_form(): void

@@ -20,7 +20,7 @@ class StoreEquipmentRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('equipment', 'code'),
+                Rule::unique('equipment', 'code')->whereNull('deleted_at'),
             ],
             'name' => 'required|string|max:150',
             'status' => 'required|in:aktif,nonaktif',
