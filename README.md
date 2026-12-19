@@ -216,6 +216,13 @@ Screenshot desktop dan ponsel disimpan di `docs/qa/screenshots/` (diisi dari has
 
 Catatan: tampilan ponsel diverifikasi dengan menerapkan aturan media query mobile dan membatasi lebar konten; emulasi device mode yang sebenarnya masih perlu dicek manusia (`docs/qa/responsive.md`).
 
+## Video demo
+
+- `docs/qa/video/demo-955559.webm` - demo desktop (29 detik).
+- `docs/qa/video/demo-mobile-955559.webm` - tampilan ponsel 390px.
+
+Video merekam alur branch `feat/api-single-endpoint`: login session, CRUD admin lewat form web, konfirmasi hapus, viewer read-only, dan viewer yang mencoba mengedit data yang ada mendapat **403 dari backend**. Tidak ada narasi suara.
+
 ## Dokumen tambahan
 
 - `docs/api/katalog.postman_collection.json` - koleksi Postman (login, 401, CRUD, duplikat, viewer 403).

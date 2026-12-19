@@ -20,7 +20,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 6. Laporkan: file yang diubah, command yang dijalankan, hasil test, dan sisa risiko.
 
 **Baseline awal:** 17 test / 89 assertion.
-**Status 18 Des 2026:** 23 test / 126 assertion lulus; 17 dari 19 task selesai. T18 (video) dan T19 (live demo) menunggu manusia - persiapannya sudah tersedia di `docs/`.
+**Status 19 Des 2026:** 23 test / 126 assertion lulus; 17 dari 19 task selesai. T18 versi singkat sudah direkam; versi bernarasi dan T19 (live demo) menunggu/opsional.
 
 ---
 
@@ -35,7 +35,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 | **Batch 5 (P2)** | T11, T12, T13, T14 | `AI-READY` / `AI+REVIEW` | CI, dokumentasi, koleksi API, hardening. |
 | **Batch 6 (P2)** | T15 | `AI+REVIEW` | Layout kartu mobile; perlu cek visual. |
 | **Batch 7 (QA)** | T16, T17 | `AI-READY` / `AI+REVIEW` | AI menjalankan uji HTTP/browser dan menyusun bukti; manusia spot-check visual. |
-| **Batch 7 (Presentasi)** | T18, T19 | `HUMAN` | Rekaman video/narasi dan deployment butuh akses manusia. |
+| **Batch 7 (Presentasi)** | T18, T19 | `DONE` / `HUMAN` | T18 versi singkat selesai; narasi dan T19 butuh manusia. |
 
 **Keputusan Batch 2:** strategi kode unik sudah dipilih (Opsi B, lihat T05).
 
@@ -72,7 +72,7 @@ Turunan dari `PLAN.md`. Setiap task punya tujuan, file target, acceptance criter
 | T15 | `resources/views/equipments/index.blade.php` — markup daftar (hasil T03)<br>`public/css/katalog.css` — `.table`, `.row-actions`, media query 575.98px<br>`public/js/equipment-list.js` — render baris (hasil T04) | EDIT |
 | T16 | `docs/qa/manual-crud.md` - file baru<br>`PLAN.md` §7.3 (REFERENCE) | RUN + NEW docs/qa |
 | T17 | `docs/qa/responsive.md` + folder screenshot<br>`PLAN.md` §7.4 (REFERENCE) | RUN + NEW docs/qa |
-| T18 | Video demo (link di README)<br>`PLAN.md` §8.2 (REFERENCE) | HUMAN (rekaman) |
+| T18 | Video demo (link di README)<br>`PLAN.md` §8.2 (REFERENCE) | DONE (video singkat) |
 | T19 | URL demo + akun demo di README<br>`Dockerfile`, `k8s/` (REFERENCE) | HUMAN (deploy) |
 
 ---
@@ -603,6 +603,7 @@ Viewport: 360x640, 390x844, 768x1024, 1440x900.
 
 - **Kesiapan:** `HUMAN` (rekaman) + `AI-READY` (persiapan)
 - **Prioritas:** P2
+- **Status 19 Des 2026:** versi singkat tanpa narasi sudah direkam ulang dan sesuai branch single-endpoint (viewer mendapat 403). Acceptance 2-3 menit bernarasi belum dikerjakan.
 
 Ikuti skrip demo di `PLAN.md` §8.2: login admin, tunjukkan Network tab, tambah, duplikat, edit tanpa ganti kode, hapus + konfirmasi, login viewer, 403, mobile, test.
 
@@ -659,7 +660,7 @@ Ikuti skrip demo di `PLAN.md` §8.2: login admin, tunjukkan Network tab, tambah,
 - [x] T13 koleksi API
 - [x] T14 hardening (throttle login)
 - [x] T15 layout mobile kartu
-- [ ] T18 video demo (persiapan selesai: `docs/demo-script.md`; rekaman butuh manusia)
+- [ ] T18 video demo bernarasi 2-3 menit (versi singkat 29 detik sudah ada di `docs/qa/video/`)
 - [ ] T19 live demo (persiapan selesai: `docs/deploy.md`; deploy butuh kredensial manusia)
 
 ---

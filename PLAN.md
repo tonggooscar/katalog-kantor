@@ -122,7 +122,7 @@ Legenda:
 | 4 | CI berjalan | ✅ | `.github/workflows/tests.yml` (test + Pint). Belum dieksekusi di GitHub sampai di-push. |
 | 5 | Live demo | ❌ | Belum ada URL demo; panduan siap di `docs/deploy.md`. |
 | 6 | Screenshot desktop/ponsel | ✅ | 6 file di `docs/qa/screenshots/` (mobile berupa simulasi). |
-| 7 | Video demo singkat | ❌ | Belum ada; skrip siap di `docs/demo-script.md`. |
+| 7 | Video demo singkat | ✅ | `docs/qa/video/demo-955559.webm` (29 detik) dan `demo-mobile-955559.webm`; direkam ulang 19 Des 2026 sesuai branch single-endpoint (viewer 403). Versi bernarasi 2-3 menit masih opsional. |
 | 8 | Seeder idempotent | ✅ | `firstOrCreate`; dijalankan dua kali tanpa error. |
 | 9 | Validasi berbahasa Indonesia | ✅ | `lang/id/validation.php`; `APP_LOCALE=id`. |
 | 10 | Hardening keamanan | ✅ | Throttle login web/API (5/menit) ditambahkan; expiry token tetap opsional. |
@@ -148,7 +148,7 @@ Legenda:
 | **P2** | Live demo + screenshot + video | Pembeda terbesar saat screening | 2–3 jam |
 | **P2** | README traceability + API collection + AI usage log | Memudahkan reviewer menilai | 1–2 jam |
 
-> **Update 18 Des 2026:** semua item P0 dan P1 selesai. Item P2 yang tersisa hanya video demo dan live demo, keduanya butuh manusia.
+> **Update 19 Des 2026:** semua item P0 dan P1 selesai. Video demo singkat sudah direkam; item P2 yang tersisa hanya live demo dan (opsional) video bernarasi.
 
 ---
 
@@ -551,7 +551,7 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 2. **Soft delete:** dipertahankan untuk jejak audit; kode tidak bisa dipakai ulang.
 3. **Fitur ekstra:** CRUD kategori, halaman detail, dan filter dipertahankan karena stabil dan sudah dites.
 4. **Target demo:** belum diputuskan; panduan tersedia di `docs/deploy.md` (Railway/Render/Fly/VPS/k8s).
-5. **Batas waktu:** P0 dan P1 selesai. P2 yang tersisa hanya video demo dan live demo (butuh manusia).
+5. **Batas waktu:** P0 dan P1 selesai. P2 yang tersisa hanya live demo dan (opsional) video bernarasi.
 
 ---
 
@@ -566,13 +566,13 @@ Cantumkan juga batasan: akses gratis lewat OpenRouter di OpenCode, model yang di
 - API memakai `statefulApi()`; fetch dari halaman Blade memakai session (terverifikasi di browser).
 - Unique index `equipment.code` aktif; soft delete dipertahankan.
 - Login dibatasi 5 percobaan per menit.
-- Sisa verifikasi: video demo, live demo, spot-check mobile di device mode, uji modal konfirmasi hapus, dan uji sesi habis.
+- Sisa verifikasi: video demo bernarasi (opsional), live demo, spot-check mobile di device mode, uji modal konfirmasi hapus, dan uji sesi habis.
 
 ---
 
 ## 14. Penutup
 
-Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: rekam video demo, deploy live demo, dan spot-check visual di ponsel.
+Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, akses tulis dibatasi backend, kode unik dijaga validasi dan database, serta tiga skenario test wajib lulus bersama bukti QA. Langkah berikutnya bukan menambah fitur, tetapi menyelesaikan bukti presentasi: deploy live demo (opsional) dan spot-check visual di ponsel.
 
 ---
 
@@ -593,7 +593,7 @@ Requirement inti sudah terpenuhi: halaman daftar mengambil data dari REST API, a
 | Tampilan ponsel | Sebagian | Simulasi media query; device mode perlu manusia |
 | CI | Selesai (file) | Belum dijalankan di GitHub |
 | Format kode & commit | Selesai | Pint lulus, tree bersih |
-| Video demo | Belum | Skrip siap di `docs/demo-script.md` |
+| Video demo | Selesai (versi singkat) | `docs/qa/video/` - sesuai branch single-endpoint, viewer 403 |
 | Live demo | Belum | Panduan siap di `docs/deploy.md` |
 | Modal konfirmasi & sesi habis | Belum diuji ulang | Ditandai di §10 |
 
