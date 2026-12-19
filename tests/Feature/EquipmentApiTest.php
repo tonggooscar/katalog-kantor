@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\User;
 use App\Services\EquipmentService;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -190,7 +191,7 @@ class EquipmentApiTest extends TestCase
             ->assertStatus(403);
     }
 
-    public function test_code_of_soft_deleted_equipment_cannot_be_reused(): void
+    public function test_code_of_soft_deleted_equipment_can_be_reused(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $category = Category::create(['name' => 'Elektronik']);
@@ -205,19 +206,25 @@ class EquipmentApiTest extends TestCase
 
         Sanctum::actingAs($admin);
 
-        $this->postJson('/api/equipments', [
+        $response = $this->postJson('/api/equipments', [
             'category_id' => $category->id,
             'code' => 'BRG-003',
             'name' => 'Laptop Baru',
             'status' => 'aktif',
-        ])->assertStatus(422)
-            ->assertJsonValidationErrors(['code']);
+        ])->assertStatus(201)
+            ->assertJsonPath('data.code', 'BRG-003');
 
         $this->assertSoftDeleted('equipment', ['id' => $oldEquipment->id]);
-        $this->assertSame(1, Equipment::withTrashed()->where('code', 'BRG-003')->count());
+        $this->assertSame(2, Equipment::withTrashed()->where('code', 'BRG-003')->count());
+        $this->assertSame(1, Equipment::where('code', 'BRG-003')->count());
+        $this->assertDatabaseHas('equipment', [
+            'id' => $response->json('data.id'),
+            'code' => 'BRG-003',
+            'deleted_at' => null,
+        ]);
     }
 
-    public function test_code_of_soft_deleted_equipment_cannot_be_used_when_updating(): void
+    public function test_code_of_soft_deleted_equipment_can_be_used_when_updating(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $category = Category::create(['name' => 'Elektronik']);
@@ -241,13 +248,34 @@ class EquipmentApiTest extends TestCase
 
         $this->putJson("/api/equipments/{$activeEquipment->id}", [
             'code' => 'BRG-003',
-        ])->assertStatus(422)
-            ->assertJsonValidationErrors(['code']);
+        ])->assertStatus(200)
+            ->assertJsonPath('data.code', 'BRG-003');
 
         $this->assertSoftDeleted('equipment', ['id' => $deletedEquipment->id]);
         $this->assertDatabaseHas('equipment', [
             'id' => $activeEquipment->id,
-            'code' => 'BRG-010',
+            'code' => 'BRG-003',
+        ]);
+    }
+
+    public function test_database_rejects_duplicate_code_between_active_equipment(): void
+    {
+        $category = Category::create(['name' => 'Elektronik']);
+
+        Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'BRG-100',
+            'name' => 'Laptop',
+            'status' => 'aktif',
+        ]);
+
+        $this->expectException(QueryException::class);
+
+        Equipment::create([
+            'category_id' => $category->id,
+            'code' => 'BRG-100',
+            'name' => 'Laptop Kedua',
+            'status' => 'aktif',
         ]);
     }
 

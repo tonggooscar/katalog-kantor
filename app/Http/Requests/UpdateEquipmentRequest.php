@@ -22,7 +22,8 @@ class UpdateEquipmentRequest extends FormRequest
                 'string',
                 'max:50',
                 Rule::unique('equipment', 'code')
-                    ->ignore($this->route('equipment')),
+                    ->ignore($this->route('equipment'))
+                    ->whereNull('deleted_at'),
             ],
             'name' => 'sometimes|required|string|max:150',
             'status' => 'sometimes|required|in:aktif,nonaktif',
